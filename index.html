@@ -115,7 +115,7 @@ canvas{display:block}
   <div id="btns" hidden><button id="cont" class="alt" hidden>Weiterspielen</button>
     <div id="konf" hidden><p>Es gibt zwei Spielstände. Mit welchem willst du weiterspielen? Der andere wird überschrieben.</p><button id="kh"></button><button id="kw"></button></div>
     <div id="lvl"><button data-l="0">Leicht</button><button data-l="1">Mittel</button><button data-l="2">Schwer</button></div>
-    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 26 vom 30.12.2026</p><p id="wo"></p></div>
+    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 27 vom 30.12.2026</p><p id="wo"></p></div>
 </section>
 <script>/**
  * @license
@@ -128,7 +128,7 @@ canvas{display:block}
 {
 const PH=matchMedia('(pointer:coarse)').matches; // Handy oder Tablet: gröberer Boden, kleinere Schattenkarte
 // Fehler sichtbar machen statt stehen zu bleiben
-const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 26)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
+const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 27)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
 const $=i=>document.getElementById(i),N=52,TAU=Math.PI*2,R=Math.random;
 const cv=$('map'),mc=$('mini').getContext('2d');
 
@@ -375,15 +375,15 @@ function rebuild(){mig();id2=new Map;occ.fill(0);for(const k of['u','b','r','n']
 
 /* ================= Wegsuche (A*) ================= */
 const G=new Float32Array(N*N),F=new Int32Array(N*N),ST=new Int32Array(N*N);let stamp=0;
-function path(sx,sy,t,adj,ow,br){
+function path0(sx,sy,t,adj,ow,br){
   sx=Math.max(0,Math.min(N-1,sx|0));sy=Math.max(0,Math.min(N-1,sy|0));
   const h=(x,y)=>{const a=Math.max(t.x-adj-x,0,x-(t.x+t.s-1+adj)),b=Math.max(t.y-adj-y,0,y-(t.y+t.s-1+adj));return(S.rn?.625:1)*(Math.max(a,b)+.41*Math.min(a,b))};
   const rc=has(ow===1?1:0,'pflas')?1/1.6:1/1.35;stamp++;const hp=[],s=I(sx,sy);
   const push=(f,i)=>{let n=hp.length;hp.push([f,i]);while(n){const p=n-1>>1;if(hp[p][0]<=hp[n][0])break;[hp[p],hp[n]]=[hp[n],hp[p]];n=p}};
   const pop=()=>{const r=hp[0],l=hp.pop();if(hp.length){hp[0]=l;let n=0;for(;;){let m=n,a=2*n+1;if(a<hp.length&&hp[a][0]<hp[m][0])m=a;if(a+1<hp.length&&hp[a+1][0]<hp[m][0])m=a+1;if(m===n)break;[hp[m],hp[n]]=[hp[n],hp[m]];n=m}}return r[1]};
   G[s]=0;F[s]=-1;ST[s]=stamp;push(h(sx,sy),s);let bi=s,bh=h(sx,sy),ok=false;
-  while(hp.length){
-    const i=pop(),x=i%N,y=i/N|0,hh=h(x,y);
+  let nz=0;while(hp.length){
+    nz++;const i=pop(),x=i%N,y=i/N|0,hh=h(x,y);
     if(hh<bh){bh=hh;bi=i}
     if(hh===0){ok=true;bi=i;break}
     for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){
@@ -394,8 +394,22 @@ function path(sx,sy,t,adj,ow,br){
     }
   }
   const out=[];for(let i=bi;i!==s&&i>=0;i=F[i])out.push([i%N+.5,(i/N|0)+.5]);
-  out.reverse();return{p:out,ok};
+  out.reverse();return{p:out,ok,nz};
 }
+// Kleine eingeschlossene Flächen (Höfe zwischen Gebäuden, Felder unter einem Neubau) dürfen die eigenen Leute durch die Lücke verlassen und betreten.
+// Mauern lässt nur ihr Besitzer durch, Wasser niemand. Wegpunkte mit drittem Wert gelten als Durchschlupf
+const HOF=30,GHOF=140,lueck=(x,y,ow,gr)=>{if(!inn(x,y)||S.ter[I(x,y)]===1&&S.rd[I(x,y)]!==2)return false;const e=occ[I(x,y)]&&get(occ[I(x,y)]);return!e||(gr?e.c==='b'&&!isW(e)&&e.o===ow:!isW(e)||e.o===ow)};
+function flaech(x,y,ow,max){const L=[[x,y]],Z=new Set([I(x,y)]);for(let n=0;n<L.length;n++){const[a,b]=L[n];for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){if(!i&&!j)continue;const X=a+i,Y=b+j;if(blocked(X,Y,ow)||Z.has(I(X,Y))||i&&j&&(blocked(X,b,ow)||blocked(a,Y,ow)))continue;Z.add(I(X,Y));L.push([X,Y]);if(L.length>max)return null}}return{L,Z}}
+function schlupf(F,ow,ziel){const gr=F.L.length>HOF,V=new Map,q=[];for(const[x,y]of F.L){V.set(I(x,y),-1);q.push([x,y,0])}for(let n=0;n<q.length;n++){const[a,b,d]=q[n];if(d>5)continue;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=a+i,Y=b+j;if(!inn(X,Y)||V.has(I(X,Y)))continue;if(!blocked(X,Y,ow)){if(!ziel(X,Y))continue;V.set(I(X,Y),I(a,b));const K=[];let c=I(X,Y);while(!F.Z.has(c)){K.push([c%N,c/N|0]);c=V.get(c)}K.push([c%N,c/N|0]);return K.reverse()}if(!lueck(X,Y,ow,gr))continue;V.set(I(X,Y),I(a,b));q.push([X,Y,d+1])}}return null}
+function path(sx,sy,t,adj,ow,br,eig){const r=path0(sx,sy,t,adj,ow,br);if(r.ok||demo&&!eig)return r;sx=Math.max(0,Math.min(N-1,sx|0));sy=Math.max(0,Math.min(N-1,sy|0));const frei=(x,y)=>!flaech(x,y,ow,HOF),W=K=>K.slice(1).map(([x,y])=>[x+.5,y+.5,1]);
+  let kopf=[],ax=sx,ay=sy;
+  if(r.nz<=GHOF+1){const F=flaech(sx,sy,ow,GHOF);let TR=null;if(F)for(let y=t.y-adj;y<t.y+t.s+adj&&!TR;y++)for(let x=t.x-adj;x<t.x+t.s+adj&&!TR;x++)if(!blocked(x,y,ow)){const q=flaech(x,y,ow,HOF);if(!q)TR=flaech(x,y,ow,1e5).Z}const K=F&&(TR&&schlupf(F,ow,(x,y)=>TR.has(I(x,y)))||schlupf(F,ow,(x,y)=>!flaech(x,y,ow,Math.max(HOF,F.L.length))));if(K){const i=path0(sx,sy,{x:K[0][0],y:K[0][1],s:1},0,ow),e=K[K.length-1];kopf=[...i.p,...W(K)];ax=e[0];ay=e[1];const z=path0(ax,ay,t,adj,ow,br);if(z.ok||!eig)return{p:[...kopf,...z.p],ok:z.ok,nz:z.nz}}}
+  if(!eig)return r;
+  // Ziel liegt selbst in einem Hof
+  let zu=true,SR=null;for(let y=t.y-adj;y<t.y+t.s+adj;y++)for(let x=t.x-adj;x<t.x+t.s+adj;x++){if(blocked(x,y,ow))continue;zu=false;const F=flaech(x,y,ow,GHOF);if(!F)continue;SR=SR||flaech(ax,ay,ow,1e5).Z;const K=schlupf(F,ow,(x,y)=>SR.has(I(x,y)))||schlupf(F,ow,frei);if(!K)continue;K.reverse();const h=path0(ax,ay,{x:K[0][0],y:K[0][1],s:1},0,ow);if(!h.ok)continue;const e=K[K.length-1],z=path0(e[0],e[1],t,adj,ow);return{p:[...kopf,...h.p,...W(K),...z.p],ok:z.ok,nz:z.nz}}
+  const z=kopf.length?path0(ax,ay,t,adj,ow,br):r;return{p:[...kopf,...z.p],ok:false,nz:z.nz,zu}}
+// Wer untätig unter einem Neubau oder in einem Hof steht, tritt von selbst heraus
+let hoT=0;function heraus(dt){if((hoT+=dt)<1)return;hoT=0;for(const u of S.u){if(u.a!=='idle'||u.wk||u.k!=='vil'&&!blocked(u.x,u.y,u.o))continue;const F=flaech(u.x|0,u.y|0,u.o,14);if(!F)continue;const K=schlupf(F,u.o,(x,y)=>!flaech(x,y,u.o,14));if(!K)continue;const po=u.po,i=path0(u.x,u.y,{x:K[0][0],y:K[0][1],s:1},0,u.o);order(u,'mv',null);u.po=po;u.path=[...i.p,...K.slice(1).map(([x,y])=>[x+.5,y+.5,1])]}}
 
 /* ================= Einheiten ================= */
 const face=(u,x,y)=>{const a=x-u.x,b=y-u.y;if(Math.abs(a)+Math.abs(b)>.05)u.fa=Math.round(Math.atan2(b,a)/(Math.PI/4))&7};
@@ -403,18 +417,18 @@ function follow(u,dt){
   if(!u.path.length)return;
   let m=speed(u)*dt*(S.rd[I(u.x,u.y)]?has(u.o,'pflas')?1.6:1.35:1);u.mov=1;
   while(m>0&&u.path.length){
-    const[x,y]=u.path[0];
-    if(blocked(x,y,u.o)&&!blocked(u.x,u.y,u.o)){const w=get(occ[I(x,y)]);u.path=[];
+    const[x,y,sl]=u.path[0];
+    if(!sl&&blocked(x,y,u.o)&&!blocked(u.x,u.y,u.o)){const w=get(occ[I(x,y)]);u.path=[];
       if(isW(w)&&w.o!==u.o&&brk(u)&&u.tg!==w.id){const kp=u.kp||{a:u.a,tg:u.tg,am:u.am||null,rs:u.rs||0,ct:u.ct};order(u,'att',w);u.ct=kp.ct;u.kp=kp}return}
     const d=Math.hypot(x-u.x,y-u.y);if(d>.1)face(u,x,y);
     if(d<=m){u.x=x;u.y=y;u.path.shift();m-=d}else{u.x+=(x-u.x)/d*m;u.y+=(y-u.y)/d*m;m=0}
   }
 }
 function near(u,T,r,dt){
-  if(gap(u,T)<=r){u.path=[];u.fl=0;return true}
+  if(gap(u,T)<=r||u.zu===T.id&&T.id&&gap(u,T)<=3.4){u.path=[];u.fl=0;return true}
   if(u.rp<=0&&(!u.path.length||T.c==='u')){
     const flat=T.k==='far'||T.c==='u';
-    const q=path(u.x,u.y,{x:T.x|0,y:T.y|0,s:T.c==='u'?1:size(T)},flat?0:1,u.o,brk(u));u.path=q.p;
+    const q=path(u.x,u.y,{x:T.x|0,y:T.y|0,s:T.c==='u'?1:size(T)},flat?0:1,u.o,brk(u),T.o===u.o||T.c==='r'||T.k==='str');u.path=q.p;u.zu=q.zu&&T.c==='b'&&T.o===u.o?T.id:0;
     if(q.p.length>1&&Math.hypot(q.p[1][0]-u.x,q.p[1][1]-u.y)<1.45&&T.c==='u')u.path.shift();
     if(!q.p.length&&q.ok)u.path=[[(u.x|0)+.5,(u.y|0)+.5]];if(!q.ok||!q.p.length)u.fl++;
     if(T.k==='far'&&q.ok)u.path.push([T.x+.6+(u.id%5)*.2,T.y+.6+(u.id%4)*.25]);
@@ -432,7 +446,7 @@ const dropFor=u=>S.b.filter(b=>b.o===u.o&&b.pr>=1&&(b.k==='th'||b.k==='lag'||(b.
 const eigen=T=>S.b.some(b=>!b.o&&b.pr>=1&&!isW(b)&&D(b,T)<9),nah=(u,T,p,m=0)=>Math.hypot(cx(T)-p[0],cy(T)-p[1])<=(T.c==='b'?size(T)/2:0)-m+(u.au===0?Math.max(u.li||14,eigen(T)?16:0):eigen(T)?16:u.k==='sle'?11:8);
 function heim(u){const p=u.po;moveTo(u,p[0],p[1]);u.po=p;u.zr=1;u.sc=.6}
 function order(u,a,t,o={}){u.kp=null;u.pf=null;u.fi=t&&t.k==='fish'&&a==='gat'?1:0;u.zr=0;u.au=0;if(o.am||a!=='att'&&a!=='mv'&&a!=='heil')u.po=null;u.hunt=a==='jag'?1:0;if(a==='jag'&&u.ct!=='f'){u.ca=0;u.ct='f'}u.a=a;u.tg=t?t.id:0;u.path=[];u.rp=0;u.fl=0;u.am=o.am||null;u.home=null;if(a==='gat'){u.rs=t.id;const k=t.c==='b'?'f':RE[t.k].k;if(u.ct!==k){u.ca=0;u.ct=k}if(t.k==='far'&&taken(t,u)){const f=farmFor(u,20);if(f)u.rs=u.tg=f.id;else u.a='idle'}}else u.rs=0}
-function moveTo(u,x,y,am){order(u,'mv',null,{am:am?[x,y]:null});const q=path(u.x,u.y,{x:x|0,y:y|0,s:1},0,u.o,brk(u));u.path=q.p;if(q.ok&&u.path.length)u.path[u.path.length-1]=[x,y]}
+function moveTo(u,x,y,am){order(u,'mv',null,{am:am?[x,y]:null});const q=path(u.x,u.y,{x:x|0,y:y|0,s:1},0,u.o,brk(u),u.k==='vil');u.path=q.p;if(q.ok&&u.path.length)u.path[u.path.length-1]=[x,y]}
 // Ist die Umgebung leer: nächstes Vorkommen in Sicht, bevorzugt nah an einer Ablage und fern von Gegnern
 let goT=-99;
 function nextField(u,k){
@@ -661,7 +675,7 @@ function step(dt){
     const dx=b.x-a.x,dy=b.y-a.y;if(Math.abs(dx)>.5||Math.abs(dy)>.5)continue;const d=Math.hypot(dx,dy)||.01,m=(.5-d)*.5;if(m<=0)continue;
     const nx=(dx||.01)/d*m*Math.min(1,dt*8),ny=(dy||.01)/d*m*Math.min(1,dt*8);
     if(!blocked(b.x+nx,b.y+ny,b.o)){b.x+=nx;b.y+=ny}if(!blocked(a.x-nx,a.y-ny,a.o)){a.x-=nx;a.y-=ny}}}
-  treten(dt);wuchs(dt);wildlife(dt);for(const k of S.kr)tickK(k,dt);for(const n of S.n)tickN(n,dt);
+  treten(dt);wuchs(dt);heraus(dt);wildlife(dt);for(const k of S.kr)tickK(k,dt);for(const n of S.n)tickN(n,dt);
   S.shots=S.shots.filter(s=>{if(!s.kl&&s.t>=0){s.kl=1;if(!s.st)Ton.welt('bogen',s.x,s.y,.24,.09)}s.t+=dt/s.d;const T=get(s.id);if(T){s.tx=cx(T);s.ty=cy(T)}if(s.t<1)return true;if(!s.st&&(demo||vis[I(s.tx,s.ty)]))steck(s);Ton.welt(s.st?'einschlag':'pfeil',s.tx,s.ty,s.st?.75:.2,.09);if(s.ar){flaeche(s.o,s.tx,s.ty,...s.ar);if(!s.st)return false}if(T)hurt(T,s.n,get(s.by));if(s.st){fx.push({x:s.tx,y:s.ty,t:3.3,b:.42});if(T)for(const e of[...S.u,...S.b])if(e!==T&&e.o===1-s.o&&e.hp>0&&gap({x:s.tx,y:s.ty},e)<1)hurt(e,s.n*(e.c==='u'?.2:.25),null);if(vis[I(s.tx,s.ty)])beep(90,55,.22,'square')}return false});
   for(const k of['u','b','r'])if(S[k].some(e=>k==='r'?e.n<=0:e.hp<=0))S[k]=S[k].filter(e=>{if(k==='r'?e.n>0:e.hp>0)return true;id2.delete(e.id);if(k!=='u')mark(e,0);if(e.k==='tree'){if(demo||vis[I(e.x,e.y)]){fx.push({x:e.x+.5,y:e.y+.5,t:0,tr:treeKey(e),h:treeH(e)});if(R()<.5)startle(e.x,e.y)}S.st.push([e.x,e.y]);if(S.st.length>240)S.st.shift()}return false});
   if((fogT-=dt)<=0){fogT=.25;fog()}
