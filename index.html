@@ -114,7 +114,7 @@ canvas{display:block}
   <div id="btns" hidden><button id="cont" class="alt" hidden>Weiterspielen</button>
     <div id="konf" hidden><p>Es gibt zwei Spielstände. Mit welchem willst du weiterspielen? Der andere wird überschrieben.</p><button id="kh"></button><button id="kw"></button></div>
     <div id="lvl"><button data-l="0">Leicht</button><button data-l="1">Mittel</button><button data-l="2">Schwer</button></div>
-    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 23 vom 30.12.2026</p><p id="wo"></p></div>
+    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 24 vom 30.12.2026</p><p id="wo"></p></div>
 </section>
 <script>/**
  * @license
@@ -127,7 +127,7 @@ canvas{display:block}
 {
 const PH=matchMedia('(pointer:coarse)').matches; // Handy oder Tablet: gröberer Boden, kleinere Schattenkarte
 // Fehler sichtbar machen statt stehen zu bleiben
-const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 23)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
+const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 24)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
 const $=i=>document.getElementById(i),N=52,TAU=Math.PI*2,R=Math.random;
 const cv=$('map'),mc=$('mini').getContext('2d');
 
@@ -295,35 +295,55 @@ const pay=(o,t,m=1)=>{for(const k of['f','w','g'])S.p[o][k]-=m*(t[k]||0)};
 
 // Drei Beerenfelder in Sichtweite jeder Burg
 function berries(){S.bf=1;for(const[x,y]of[[33,38],[33,39],[32,38],[32,39],[33,40],[32,40],[45,38],[46,38],[45,39],[46,39],[45,40],[46,40],[40,45],[41,45],[42,45],[40,46],[41,46],[42,46]]){mkR('berry',x,y);mkR('berry',N-1-x,N-1-y)}}
+// Linke obere Ecke der Burg: 0 eigene, 1 gegnerische. Alte Spielstände kennen nur die feste Lage
+const HM=o=>S.hm?S.hm[o]:o?[11,11]:[38,38],HC=(o,k)=>HM(o)[k]+1.5;
+const KT=['Flusstal','Seenland','Tiefer Wald','Weites Land','Der große See'],KZ=['im Sommer','im Hochsommer','im Herbst','im Frühling'],KE=[[38,38],[11,38],[38,11],[11,11]];
+// Karte auswürfeln: Landschaft, Jahreszeit und Startecke sind nie dieselben wie in der Partie davor.
+// Alles liegt punktsymmetrisch, damit beide Seiten gleich gute Bedingungen haben
 function newGame(l){
-  for(let tr=0;tr<30;tr++){
-    S={id:1,t:0,lvl:l,ter:Array(N*N).fill(0),exp:Array(N*N).fill(0),u:[],b:[],r:[],p:[0,1].map(()=>({f:200,w:200,g:50,age:0,kills:0,lost:0,tech:{},rs:[],rt:0,h:60,tax:1,war:0})),ai:[0,1].map(()=>({at:LV[l].at,n:0,on:0})),gi:0,gv:5,ready:0,ct:{},au:[],over:0,n:[],ki:[],fh:{x:0,p:0,n:0,cd:{}},gr:[[],[],[]],shots:[],st:[],a:[],hd:[],rd:Array(N*N).fill(0),rn:0,rq:[],kr:[]};
+  let alt=[-1,-1,-1];try{alt=JSON.parse(store.get('bf-karte'))||alt}catch(e){}
+  const F=demo?{typ:0,ecke:0,jz:0}:api.fest||{},wahl=(n,a)=>{const x=R()*(a<0?n:n-1)|0;return a>=0&&x>=a?x+1:x},ecke=F.ecke??wahl(4,alt[1]),jz=F.jz??wahl(4,alt[2]);let typ=F.typ??wahl(5,alt[0]);
+  if(!demo)store.set('bf-karte',JSON.stringify([typ,ecke,jz]));
+  for(let tr=0;tr<90;tr++){if(tr===70)typ=3;
+    const ver=F.ecke!=null?0:1,hm=KE[ecke].map(c=>c>25?c-2*ver+(R()*4*ver|0):c+2*ver-(R()*4*ver|0));
+    S={id:1,t:0,lvl:l,hm:[hm,[N-3-hm[0],N-3-hm[1]]],typ,jz,sd:demo?0:R()*60,ter:Array(N*N).fill(0),exp:Array(N*N).fill(0),u:[],b:[],r:[],p:[0,1].map(()=>({f:200,w:200,g:50,age:0,kills:0,lost:0,tech:{},rs:[],rt:0,h:60,tax:1,war:0})),ai:[0,1].map(()=>({at:LV[l].at,n:0,on:0})),gi:0,gv:5,ready:0,ct:{},au:[],over:0,n:[],ki:[],fh:{x:0,p:0,n:0,cd:{}},gr:[[],[],[]],shots:[],st:[],a:[],hd:[],rd:Array(N*N).fill(0),rn:0,rq:[],kr:[],bf:1};
     id2=new Map;occ.fill(0);
+    const M=N/2,hx=HC(0,0),hy=HC(0,1),ab=(x,y)=>Math.min(Math.hypot(x-hx,y-hy),Math.hypot(x-HC(1,0),y-HC(1,1))),far=(x,y)=>ab(x,y)>12;
     const both=(x,y,f)=>{f(x,y);f(N-1-x,N-1-y)},blob=(X,Y,r,f)=>{for(let y=-4;y<5;y++)for(let x=-4;x<5;x++)if(Math.hypot(x,y)<r+R()*.9-.4&&inn(X+x,Y+y))both(X+x,Y+y,f)};
-    const far=(x,y)=>Math.hypot(x-39.5,y-39.5)>12&&Math.hypot(x-11.5,y-11.5)>12;
-    for(let i=0;i<2;i++){const x=6+R()*40|0,y=6+R()*40|0;if(far(x,y)&&Math.hypot(x-39,y-39)>16&&Math.hypot(x-12,y-12)>16)blob(x,y,2+R()*1.6,(a,b)=>S.ter[I(a,b)]=1)}
-    {const a=2+R()*2,w=.12+R()*.05,F=20+R()*6;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const q=x-y,d=(x+y-N+1)/1.414-a*Math.sin(q*w);if(Math.abs(d)<1.35&&Math.abs(Math.abs(q)-F)>3)S.ter[I(x,y)]=1}}
-    mkB('th',0,38,38,true);mkB('th',1,11,11,true);
-    berries();orteN();
-    [[43,34],[44,34],[44,35],[43,33]].forEach(([x,y])=>both(x,y,(a,b)=>mkR('gold',a,b)));
-    const T=(a,b)=>mkR('tree',a,b);
-    blob(46,44,2.6,T);blob(36,46,2.4,T);blob(39,31,2,T);
-    for(let i=0;i<13;i++){const x=R()*N|0,y=R()*N|0;if(far(x,y))blob(x,y,1.2+R()*2,T)}
-    for(let i=0;i<5;i++){const x=6+R()*40|0,y=6+R()*40|0;if(far(x,y))[[0,0],[1,0],[0,1],[1,1],[2,0]].forEach(([p,q])=>both(x+p,y+q,(a,b)=>mkR('berry',a,b)))}
-    for(let i=0;i<3;i++){const x=6+R()*40|0,y=6+R()*40|0;if(far(x,y))[[0,0],[1,0],[0,1]].forEach(([p,q])=>both(x+p,y+q,(a,b)=>mkR('gold',a,b)))}
-    const p=path(38,42,{x:11,y:11,s:3},1);
-    if(p.ok)break;
+    const nass=(x,y)=>{if(inn(x,y)&&ab(x+.5,y+.5)>10.5)S.ter[I(x,y)]=1},ort=q=>{for(let i=0;i<60;i++){const x=5+R()*42|0,y=5+R()*42|0;if(ab(x,y)>q)return[x,y]}return null};
+    const see=(X,Y,r)=>{const a=R()*6.3,b=R()*6.3,k=.12+R()*.16;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x+.5-X,dy=y+.5-Y,w=Math.atan2(dy,dx);if(Math.hypot(dx,dy)<r*(1+k*Math.sin(2*w+a)+.09*Math.sin(4*w+b)))both(x,y,nass)}};
+    if(typ===0){const l0=Math.hypot(hx-M,hy-M),ux=(hx-M)/l0,uy=(hy-M)/l0,a=(1.2+R()*2.6)*(R()<.5?1:-1),w=.1+R()*.09,G=18+R()*9,mi=ver&&R()<.4,br=1.2+R()*.5;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const px=x+.5-M,py=y+.5-M,q=(px*uy-py*ux)*1.414,d=px*ux+py*uy-a*Math.sin(q*w);if(Math.abs(d)<br&&Math.abs(Math.abs(q)-G)>3&&!(mi&&Math.abs(q)<3))nass(x,y)}}
+    if(typ===1)for(let i=0,n=3+R()*2;i<n;i++){const p=ort(14);if(p)see(...p,2.4+R()*2)}
+    if(typ===4)see(M,M,7+R()*2.5);
+    if(typ!==1)for(let i=0,n=typ===0?2:typ===3?1:R()*2.4|0;i<n;i++){const p=ort(16);if(p)see(...p,1.7+R()*1.3)}
+    mkB('th',0,...S.hm[0],true);mkB('th',1,...S.hm[1],true);
+    const BE=[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],T=(a,b)=>mkR('tree',a,b),rs=(k,L,x,y,q)=>L.forEach(([a,b])=>both(x+(q?b:a),y+(q?a:b),(u,v)=>mkR(k,u,v)));
+    const heim=[];
+    if(ver){ // rund um die Burg: drei Beerenfelder, Gold und drei Wälder in zufälliger Reihenfolge
+      const w0=R()*6.3,L=['b','w','b','g','w','b','w','-'].sort(()=>R()-.5);L.forEach((k,i)=>{const w=w0+(i+(R()-.5)*.3)*Math.PI/4,d=k==='w'?8.3+R()*.8:k==='g'?6.4+R()*.7:5.9+R()*.8,x=Math.round(hx+Math.cos(w)*d-.5),y=Math.round(hy+Math.sin(w)*d-.5);heim.push([k,x,y])})}
+    for(const[k,x,y]of heim)if(k==='b')rs('berry',BE,x-(R()<.5?1:0),y-1,R()<.5);else if(k==='g')rs('gold',[[0,0],[1,0],[1,1],[0,-1]],x,y,R()<.5);
+    if(!ver)berries();orteN();
+    if(!ver){rs('gold',[[43,34],[44,34],[44,35],[43,33]],0,0);blob(46,44,2.6,T);blob(36,46,2.4,T);blob(39,31,2,T)}
+    for(const[k,x,y]of heim)if(k==='w')blob(x,y,2+R()*.7,T);
+    const Z=[[13,5,3],[13,5,3],[30,6,4],[9,8,4],[14,6,4]][typ];
+    for(let i=0;i<Z[0];i++){const x=R()*N|0,y=R()*N|0;if(far(x,y))blob(x,y,typ===2?1.8+R()*1.9:typ===3?.9+R()*1.3:1.2+R()*2,T)}
+    for(let i=0;i<Z[1];i++){const x=6+R()*40|0,y=6+R()*40|0;if(far(x,y))rs('berry',[[0,0],[1,0],[0,1],[1,1],[2,0]],x,y,R()<.5)}
+    for(let i=0;i<Z[2];i++){const x=6+R()*40|0,y=6+R()*40|0;if(far(x,y))rs('gold',[[0,0],[1,0],[0,1]],x,y,R()<.5)}
+    // brauchbar nur, wenn beide Burgen verbunden sind, alle Orte Platz fanden und genug Rohstoffe in Reichweite liegen
+    const nah=k=>S.r.filter(r=>r.k===k&&Math.hypot(r.x+.5-hx,r.y+.5-hy)<11).length;
+    if(path(S.hm[0][0],S.hm[0][1]+4,{x:S.hm[1][0],y:S.hm[1][1],s:3},1).ok&&(!ver||S.n.length===8&&nah('berry')>=13&&nah('gold')>=3&&nah('tree')>=24)){S.vs=tr;break}
   }
-  for(const[o,x,y,d]of[[0,38,42,1],[1,14,10,1]])for(let i=0;i<5;i++)mkU('vil',o,x-.5+i*.8*(o?0:1),y-.5+i*.8*(o?1:0));
+  for(const o of[0,1])for(let i=0;i<5;i++)mkU('vil',o,HM(o)[0]+(o?3:0)-.5+i*.8*(o?0:1),HM(o)[1]+(o?-1:4)-.5+i*.8*(o?1:0));
+  if(!demo&&F.ecke==null){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(Math.hypot(x+.5-HC(0,0),y+.5-HC(0,1))<10)S.exp[I(x,y)]=1;funde(1)}
   wild();paint();
 }
 function mig(){for(const p of S.p){p.tech=p.tech||{};p.rs=p.rs||[];p.rt=p.rt||0;p.h=p.h??60;p.tax=p.tax??1;p.war=p.war||0}S.st=S.st||[];S.rd=S.rd||Array(N*N).fill(0);S.rn=S.rn||0;S.rq=S.rq||[];S.kr=S.kr||[];S.ct=S.ct||{};S.n=S.n||[];S.ki=S.ki||[];S.fh=S.fh||{x:0,p:1,n:0,cd:{}};S.gr=S.gr||[[],[],[]];for(const A of S.ai)if(A.n==null){A.n=1;A.on=0;A.at=Math.max(A.at||0,S.t+LV[S.lvl].gap)}for(const b of S.b)b.hp=Math.min(b.hp,maxHp(b))}
 // Rudel ziehen um einen Treffpunkt, der alle paar Minuten wandert
-const calm=(x,y,m)=>Math.hypot(x-39.5,y-39.5)>m&&Math.hypot(x-12.5,y-12.5)>m&&!blocked(x,y);
+const calm=(x,y,m)=>Math.hypot(x-HC(0,0),y-HC(0,1))>m&&Math.hypot(x-HC(1,0),y-HC(1,1))>m&&!blocked(x,y);
 function mkA(k,h){const H=S.hd[h];for(let i=0;i<20;i++){const x=H.x+(R()-.5)*5,y=H.y+(R()-.5)*5;if(!inn(x,y)||blocked(x,y))continue;const e={c:'u',o:2,id:S.id++,k,x,y,hp:WI[k].hp,fa:R()*8|0,a:'graz',t:R()*5,fe:0,mov:0,ph:R()*6,h,cd:0};S.a.push(e);id2.set(e.id,e);return e}}
-function wild(){const put1=(k,x,y)=>{S.hd.push({k,x,y,t:40+R()*60});for(let i=0;i<WI[k].g;i++)mkA(k,S.hd.length-1)},find=(m,M)=>{for(let i=0;i<200;i++){const x=4+R()*44,y=4+R()*44,d=Math.min(Math.hypot(x-39.5,y-39.5),Math.hypot(x-12.5,y-12.5));if(d>m&&d<M&&!blocked(x,y))return[x,y]}return[26,26]};
+function wild(){const put1=(k,x,y)=>{S.hd.push({k,x,y,t:40+R()*60});for(let i=0;i<WI[k].g;i++)mkA(k,S.hd.length-1)},find=(m,M)=>{for(let i=0;i<200;i++){const x=4+R()*44,y=4+R()*44,d=Math.min(Math.hypot(x-HC(0,0),y-HC(0,1)),Math.hypot(x-HC(1,0),y-HC(1,1)));if(d>m&&d<M&&!blocked(x,y))return[x,y]}return[26,26]};
   const near=(X,Y,q)=>{for(let i=0;i<200;i++){const a=R()*6.3,x=X+Math.cos(a)*q,y=Y+Math.sin(a)*q;if(inn(x,y)&&x>3&&y>3&&x<49&&y<49&&!blocked(x,y))return[x,y]}return find(9,99)};
-  put1('hir',...near(39.5,39.5,8));put1('hir',...near(12.5,12.5,9));put1('has',...near(39.5,39.5,6.8));put1('has',...near(12.5,12.5,8));
+  put1('hir',...near(HC(0,0),HC(0,1),8));put1('hir',...near(HC(1,0),HC(1,1),9));put1('has',...near(HC(0,0),HC(0,1),6.8));put1('has',...near(HC(1,0),HC(1,1),8));
   for(let i=0;i<2;i++)put1('hir',...find(12,99));for(let i=0;i<3;i++)put1('sau',...find(12,99));for(let i=0;i<4;i++)put1('has',...find(8,99))}
 function tickA(e,dt){const W=WI[e.k];e.cd-=dt;e.t-=dt;e.mov=0;e.fe=Math.max(0,e.fe-dt);
   const go=(x,y,sp)=>{const d=Math.hypot(x-e.x,y-e.y);if(d<.12)return false;const m=Math.min(d,sp*dt),X=e.x+(x-e.x)/d*m,Y=e.y+(y-e.y)/d*m;if(X<.5||Y<.5||X>N-.5||Y>N-.5||blocked(X,Y)&&!blocked(e.x,e.y))return false;face(e,x,y);e.x=X;e.y=Y;e.mov=1;return true};
@@ -446,7 +466,7 @@ function befehl(k,x,y){const F=S.fh;if(k==='bli'){const b=bliB(0);if(!b||b.lad<B
 // ---- Schlüsselorte: vier Arten, paarweise gegenüber ----
 const NE={gmi:{n:'Alte Goldmine',d:'Bringt dem Besitzer 15 Gold je Minute'},sol:{n:'Söldnerlager',d:'Stellt dem Besitzer nach und nach bis zu drei Kämpfer, die nichts kosten und keinen Platz brauchen'},klo:{n:'Kloster',d:'Heilt Leute des Besitzers im Umkreis von 9 Feldern und hebt die Stimmung um 6'},wtu:{n:'Alte Warte',d:'Weite Sicht, und die Bogenschützen darauf schießen auf Feinde des Besitzers'}};
 function orteN(){for(const k of['gmi','sol','klo','wtu'])for(let t=0;t<400;t++){const x=4+R()*42|0,y=4+R()*42|0,X=N-2-x,Y=N-2-y,frei=(x,y)=>{for(let j=-1;j<3;j++)for(let i=-1;i<3;i++){const q=I(x+i,y+j);if(!inn(x+i,y+j)||S.ter[q]||S.rd[q]||occ[q])return false}return true};
-    const a=Math.hypot(x-38.5,y-38.5),b=Math.hypot(x-11.5,y-11.5),m=k==='sol'||k==='gmi'?14:11;if(Math.min(a,b)<m||Math.min(a,b)>(k==='gmi'?23:26)||!frei(x,y)||!frei(X,Y)||Math.hypot(x-X,y-Y)<9||S.n.some(n=>Math.hypot(n.x-x,n.y-y)<7||Math.hypot(n.x-X,n.y-Y)<7))continue;for(const p of[[x,y],[X,Y]])add({c:'n',k,x:p[0],y:p[1],o:-1,cap:0,who:0,tk:0,cd:0});break}}
+    const a=Math.hypot(x+1-HC(0,0),y+1-HC(0,1)),b=Math.hypot(x+1-HC(1,0),y+1-HC(1,1)),m=k==='sol'||k==='gmi'?14:11;if(Math.min(a,b)<m||Math.min(a,b)>(k==='gmi'?23:26)||!frei(x,y)||!frei(X,Y)||Math.hypot(x-X,y-Y)<9||S.n.some(n=>Math.hypot(n.x-x,n.y-y)<7||Math.hypot(n.x-X,n.y-Y)<7))continue;for(const p of[[x,y],[X,Y]])add({c:'n',k,x:p[0],y:p[1],o:-1,cap:0,who:0,tk:0,cd:0});break}}
 function tickN(n,dt){n.cd-=dt;if((n.tk-=dt)>0)return;n.tk=.5;const z=[0,0];for(const u of S.u)if(u.hp>0&&MIL(u)&&!SG(u.k)&&gap(u,{c:'n',x:n.x,y:n.y})<1.9)z[u.o]++;
   const w=z[0]&&!z[1]?0:z[1]&&!z[0]?1:-1;if(w>=0&&w!==n.o){if(n.who!==w){n.who=w;n.cap=0}n.cap+=.5/(9/(.6+.2*Math.min(5,z[w])));if(n.cap>=1){const old=n.o;n.o=w;n.cap=0;n.st=0;fx.push({x:n.x+1,y:n.y+1,t:2.2,b:.9});if(!demo){if(!w){inc('ort');fhX(5);say(NE[n.k].n+' erobert');beep(440,880,.3,'triangle')}else if(old===0){say(NE[n.k].n+' verloren');ping={x:n.x+1,y:n.y+1,t:6};beep(262,180,.4,'sawtooth')}}}}else if(w<0||w===n.o){if(!(z[0]&&z[1]))n.cap=Math.max(0,n.cap-.08)}
   if(n.o<0)return;const o=n.o;if(n.k==='gmi')S.p[o].g+=.125;
@@ -454,7 +474,7 @@ function tickN(n,dt){n.cd-=dt;if((n.tk-=dt)>0)return;n.tk=.5;const z=[0,0];for(c
   if(n.k==='sol'&&(n.st=(n.st||0)+.5)>=(o?[150,115,75][S.lvl]:70)){n.st=0;if(S.u.filter(u=>u.sol===n.id).length<(o?[1,2,3][S.lvl]:3)){const L=[];for(let j=-1;j<3;j++)for(let i=-1;i<3;i++)if(!blocked(n.x+i,n.y+j))L.push([n.x+i+.5,n.y+j+.5]);if(L.length){const p=L[R()*L.length|0],u=mkU(R()<.5?'spr':'bow',o,p[0],p[1]);u.sol=n.id;u.up=o?0:S.p[0].age;u.hp=maxHp(u);if(!o&&!demo)say('Ein Söldner schließt sich dir an')}}}
   if(n.k==='wtu'&&n.cd<=0){const T=S.u.filter(u=>u.o===1-o&&u.hp>0&&D(u,n)<8).sort((a,b)=>D(a,n)-D(b,n))[0];if(T){n.cd=1.5;S.shots.push({x:n.x+1,y:n.y+1,z:95,id:T.id,tx:T.x,ty:T.y,t:0,d:D(T,n)/11+.1,n:9*def(T),by:0})}}}
 // ---- Schatzkisten ----
-function kisten(){if(demo)return;S.kn=S.kn??S.t+50;if(S.t>S.kn){S.kn=S.t+65+R()*50;if(S.ki.length<3)for(let i=0;i<40;i++){const x=3+R()*46,y=3+R()*46;if(blocked(x,y)||Math.hypot(x-12.5,y-12.5)<13||Math.hypot(x-39.5,y-39.5)<9||S.rd[I(x,y)])continue;S.ki.push({x:(x|0)+.5,y:(y|0)+.5,t:S.t});break}}
+function kisten(){if(demo)return;S.kn=S.kn??S.t+50;if(S.t>S.kn){S.kn=S.t+65+R()*50;if(S.ki.length<3)for(let i=0;i<40;i++){const x=3+R()*46,y=3+R()*46;if(blocked(x,y)||Math.hypot(x-HC(1,0),y-HC(1,1))<13||Math.hypot(x-HC(0,0),y-HC(0,1))<9||S.rd[I(x,y)])continue;S.ki.push({x:(x|0)+.5,y:(y|0)+.5,t:S.t});break}}
   S.ki=S.ki.filter(c=>{const u=S.u.find(u=>!u.o&&u.hp>0&&Math.hypot(u.x-c.x,u.y-c.y)<1);if(!u||S.t-c.t<.7)return true;const p=S.p[0],q=R()*6|0,m=1+.5*p.age;let t;if(q===0){p.w+=120*m;t=120*m+' Holz'}else if(q===1){p.f+=120*m;t=120*m+' Nahrung'}else if(q===2){p.g+=70*m;t=70*m+' Gold'}else if(q===3){for(const e of S.u)if(!e.o)e.hp=maxHp(e);t='Heilung für alle deine Leute'}else if(q===4){fhX(6);t='Erfahrung für den Feldherrn'}else{const e=mkU('cav',0,u.x,u.y);e.up=p.age;e.hp=maxHp(e);t='ein Reiter schließt sich an'}
     say('Schatzkiste: '+t);inc('kiste');fx.push({x:c.x,y:c.y,t:0,auf:1});beep(660,1320,.2,'triangle');return false})}
 // ---- Baumeister ----
@@ -766,40 +786,40 @@ function goalHtml(){const A=S.ai[1],g=gated(1),d=A.at-S.t;
   return`<p>${A.on?'<b class="dn">Der Gegner greift gerade an.</b>':g?`Der erste Angriff wartet, bis Versorgung und Verteidigung stehen, höchstens aber bis Minute ${Math.round((LV[S.lvl].at+LV[S.lvl].wait)/60)}.`:`Nächster Angriff in etwa <b>${mmss(Math.max(0,d))}</b>.`}</p>`+jobHtml()+GR.map((n,i)=>`<h2>${n}</h2><div class="zl">`+GO.map((G,k)=>{if(G.g!==i)return'';const q=G.c(),dn=k<S.gi,cur=k===S.gi;
     return`<div class="${dn?'zd':cur?'zc':''}"><b>${G.n}</b><span>${dn?'Geschafft':cur&&q[1]>1?Math.min(q[0],q[1])+' von '+q[1]:''}</span>${dn?'':`<p>${G.y}</p>`}${cur?`<div class="bz"><button data-x="go:${G.s}">Zeigen</button>${k<GO.length-1?'<button data-x="go:skip" class="sk">Überspringen</button>':''}</div>`:''}${k===GO.length-1?'<button data-x="go:film">Siegesszene ansehen</button>':''}</div>`}).join('')+'</div>').join('')}
 function showGoal(k){if(k==='skip'){S.gd=S.gd||[];S.gd[S.gi]=1;goals();shSig='';return ui()}if(k==='film')return play(false);if(k==='uni')return openSheet('s');if(k==='tur')return openSheet('d');closeSheet();place=null;
-  if(k==='wild'){const V=units(0,'vil').sort((a,b)=>(a.a!=='idle')-(b.a!=='idle'))[0],A=S.a.filter(a=>a.k!=='sau').sort((a,b)=>Math.hypot(a.x-39.5,a.y-39.5)-Math.hypot(b.x-39.5,b.y-39.5))[0];if(V)sel=[V.id];if(A){look(A.x,A.y);clamp();ping={x:A.x,y:A.y,t:.5,g:'#ffb03a'};say(vis[I(A.x,A.y)]?'Tippe auf das Tier':'Hier in der Nähe ist Wild. Schicke deinen Dorfbewohner hin')}ui();return}
+  if(k==='wild'){const V=units(0,'vil').sort((a,b)=>(a.a!=='idle')-(b.a!=='idle'))[0],A=S.a.filter(a=>a.k!=='sau').sort((a,b)=>Math.hypot(a.x-HC(0,0),a.y-HC(0,1))-Math.hypot(b.x-HC(0,0),b.y-HC(0,1)))[0];if(V)sel=[V.id];if(A){look(A.x,A.y);clamp();ping={x:A.x,y:A.y,t:.5,g:'#ffb03a'};say(vis[I(A.x,A.y)]?'Tippe auf das Tier':'Hier in der Nähe ist Wild. Schicke deinen Dorfbewohner hin')}ui();return}
   let e;if(k==='vil')e=units(0,'vil').sort((a,b)=>(a.a!=='idle')-(b.a!=='idle'))[0];else if(k==='arm'){$('army').onclick();return}else e=blds(0,k)[0];if(!e)return say('Baue zuerst: '+(BU[k]?BU[k].n:''));sel=[e.id];look(cx(e),cy(e));clamp();ui()}
 /* ================= Siegesfilm: in der Spielwelt inszeniert ================= */
 let film=null;
 const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},FT=21;
 function play(win){
-  const th=S.b.find(b=>b.o===1&&b.k==='th');film={t:0,win,ph:0,cam:{...cam},hide:th?th.id:0,age:S.p[1].age,A:[],sm:[],pe:[],br:[],fw:[],nf:0,o:[],k:{x:12.5,y:12.5,h:1,z:1,r:DEFR,p:.5}};
+  const th=S.b.find(b=>b.o===1&&b.k==='th');film={ox:HM(1)[0]-11,oy:HM(1)[1]-11,px:HM(0)[0]-38,py:HM(0)[1]-38,t:0,win,ph:0,cam:{...cam},hide:th?th.id:0,age:S.p[1].age,A:[],sm:[],pe:[],br:[],fw:[],nf:0,o:[],k:{x:12.5,y:12.5,h:1,z:1,r:DEFR,p:.5}};
   sel=[];place=null;pend=null;rect=null;run=false;hold=false;$('sheet').hidden=true;$('game').hidden=true;$('film').hidden=false;$('film').className='';$('fc').textContent='';
   const s=String(Math.floor(S.t%60)).padStart(2,'0');$('fs').textContent=win?`Nach ${Math.floor(S.t/60)}:${s} Minuten, ${S.p[0].kills} Gegner und Gebäude besiegt`:'So sieht dein Sieg aus';
   fogNew=true;fog();tune(film);scene1();filmStep(0)}
 const act=(k,x,y,fa,o={})=>({c:'u',id:-9,k,o:0,x,y,fa,ph:R()*6,mov:0,wk:0,a:'idle',ca:0,cd:0,up:k==='kar'?0:R()*4|0,...o}),mixK=(a,b,q)=>{const o={};for(const k in a)o[k]=a[k]+(b[k]-a[k])*q;return o};
-function scene1(){const f=film;f.A=[];const K1=['spr','bow','spr','cav','spr','bow','spr','bow','cav','spr','bow','spr','vil'];K1.forEach((k,i)=>{const a=(i/(K1.length-1)-.5)*2.1+Math.PI/4,q=3.1+(i%3)*.85,X=12.5+Math.cos(a)*q,Y=12.5+Math.sin(a)*q;f.A.push(act(k,X+6,Y+6,5,{to:[X,Y],from:[X+5.5+R(),Y+5.5+R()],t0:3.6+R()*.7,d:k==='cav'?1.6:2.3}))})}
+function scene1(){const f=film;f.A=[];const K1=['spr','bow','spr','cav','spr','bow','spr','bow','cav','spr','bow','spr','vil'];K1.forEach((k,i)=>{const a=(i/(K1.length-1)-.5)*2.1+Math.PI/4,q=3.1+(i%3)*.85,X=12.5+f.ox+Math.cos(a)*q,Y=12.5+f.oy+Math.sin(a)*q;f.A.push(act(k,X+6,Y+6,5,{to:[X,Y],from:[X+5.5+R(),Y+5.5+R()],t0:3.6+R()*.7,d:k==='cav'?1.6:2.3}))})}
 function scene2(){const f=film;f.ph=1;f.sm=[];f.br=[];f.A=[];
   const Q=[];for(let i=0;i<13;i++)for(let j=0;j<3;j++){Q.push([35.2+i*.75+R()*.3,42.1+j*.85+R()*.25,1+(R()<.4?-1:0)]);if(i<8)Q.push([42.1+j*.85+R()*.25,35.6+i*.75+R()*.3,1+(R()<.4?1:0)])}
-  Q.filter(q=>!blocked(q[0],q[1],0)&&!(q[0]>38.6&&q[0]<40.4&&q[1]<43)).sort(()=>R()-.5).slice(0,40).forEach((q,i)=>{const k=i%9===8?'cav':['vil','hei','spr','vil','bow','vil'][i%6],rn=i%4===0;f.A.push(act(k,q[0],q[1],q[2],rn?{to:[q[0],q[1]],from:[q[0]+3,q[1]+3],t0:9.4+R()*1.5,d:2.2}:{ch:1}))});
-  f.fires=[[37.2,45.2],[45,37.4],[42.4,43]].filter(q=>!blocked(q[0],q[1]));
-  for(let i=0;i<220;i++)f.pe.push({x:33+R()*14,y:33+R()*15,h:R()*7,v:.5+R()*.6,s:R()*6,c:[[.35,.56,.95],[1,1,1],[1,.82,.3],[.92,.34,.28]][i%4],w:.07+R()*.07})}
+  for(const q of Q){q[0]+=f.px;q[1]+=f.py}Q.filter(q=>!blocked(q[0],q[1],0)&&!(q[0]>38.6+f.px&&q[0]<40.4+f.px&&q[1]<43+f.py)).sort(()=>R()-.5).slice(0,40).forEach((q,i)=>{const k=i%9===8?'cav':['vil','hei','spr','vil','bow','vil'][i%6],rn=i%4===0;f.A.push(act(k,q[0],q[1],q[2],rn?{to:[q[0],q[1]],from:[q[0]+3,q[1]+3],t0:9.4+R()*1.5,d:2.2}:{ch:1}))});
+  f.fires=[[37.2,45.2],[45,37.4],[42.4,43]].map(q=>[q[0]+f.px,q[1]+f.py]).filter(q=>!blocked(q[0],q[1]));
+  for(let i=0;i<220;i++)f.pe.push({x:33+f.px+R()*14,y:33+f.py+R()*15,h:R()*7,v:.5+R()*.6,s:R()*6,c:[[.35,.56,.95],[1,1,1],[1,.82,.3],[.92,.34,.28]][i%4],w:.07+R()*.07})}
 function puffs(x,y,n,q){for(let i=0;i<n;i++)film.sm.push({x:x+(R()-.5)*q,y:y+(R()-.5)*q,z:R()*1.2,vx:(R()-.5)*1.4,vy:(R()-.5)*1.4,vz:.3+R()*.8,t:0,d:1.8+R()*2.2,s:.9+R()*1.5})}
-function filmStep(dt){const f=film,F=$('film'),ho=Math.min(1.25,vw/420);if(f.still){f.k={x:39.7,y:40.6,h:1.1,z:1.05*Math.max(.9,ho),r:DEFR+Math.sin((now-f.s0)*.08)*.5,p:.5};feuerwerk(dt);return}f.t+=dt;const t=f.t,cap=c=>{if($('fc').textContent!==c)$('fc').textContent=c};
-  if(t<9.3){const e=ease(t/3),g=ease((t-3.4)/5.5),q=t>1.5&&t<4?Math.sin((t-1.5)/2.5*Math.PI)*.09:0;f.k=mixK(mixK({x:15.5,y:16,h:.4,z:.95*ho,r:DEFR+.75,p:.42},{x:12.6,y:12.7,h:1.1,z:1.45*ho,r:DEFR+.2,p:.34},e),{x:12.6,y:13,h:1.3,z:1.02*ho,r:DEFR-.45,p:.5},g);f.k.x+=(R()-.5)*q;f.k.h+=(R()-.5)*q;
-    if(t>1.4&&t<3.8&&R()<dt*30)puffs(12.5,12.7,2,2.6);if(t>1.6&&t<3.1&&R()<dt*34){const a=R()*6.3,v=1+R()*2.4;f.br.push({x:12.5+(R()-.5)*1.6,y:12.5+(R()-.5)*1.6,h:.8+R()*1.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vh:1.5+R()*3,a:R()*6,w:(R()-.5)*12,s:.6+R()*.9})}cap(t>3.4&&t<8.8?'Die rote Burg ist gefallen.':'')}
-  else{if(!f.ph)scene2();const g=ease((t-9.3)/8);f.k=mixK({x:40.4,y:43.2,h:.5,z:2.5*ho,r:DEFR+.7,p:.17},{x:39.7,y:40.6,h:1.1,z:1.05*Math.max(.9,ho),r:DEFR,p:.5},g);cap(t>10.2&&t<14.4?'Dein Dorf feiert.':'');feuerwerk(dt)}
+function filmStep(dt){const f=film,F=$('film'),ho=Math.min(1.25,vw/420);if(f.still){f.k={x:39.7+f.px,y:40.6+f.py,h:1.1,z:1.05*Math.max(.9,ho),r:DEFR+Math.sin((now-f.s0)*.08)*.5,p:.5};feuerwerk(dt);return}f.t+=dt;const t=f.t,cap=c=>{if($('fc').textContent!==c)$('fc').textContent=c};
+  if(t<9.3){const e=ease(t/3),g=ease((t-3.4)/5.5),q=t>1.5&&t<4?Math.sin((t-1.5)/2.5*Math.PI)*.09:0;f.k=mixK(mixK({x:15.5,y:16,h:.4,z:.95*ho,r:DEFR+.75,p:.42},{x:12.6,y:12.7,h:1.1,z:1.45*ho,r:DEFR+.2,p:.34},e),{x:12.6,y:13,h:1.3,z:1.02*ho,r:DEFR-.45,p:.5},g);f.k.x+=f.ox+(R()-.5)*q;f.k.y+=f.oy;f.k.h+=(R()-.5)*q;
+    if(t>1.4&&t<3.8&&R()<dt*30)puffs(12.5+f.ox,12.7+f.oy,2,2.6);if(t>1.6&&t<3.1&&R()<dt*34){const a=R()*6.3,v=1+R()*2.4;f.br.push({x:12.5+f.ox+(R()-.5)*1.6,y:12.5+f.oy+(R()-.5)*1.6,h:.8+R()*1.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vh:1.5+R()*3,a:R()*6,w:(R()-.5)*12,s:.6+R()*.9})}cap(t>3.4&&t<8.8?'Die rote Burg ist gefallen.':'')}
+  else{if(!f.ph)scene2();const g=ease((t-9.3)/8);f.k=mixK({x:40.4,y:43.2,h:.5,z:2.5*ho,r:DEFR+.7,p:.17},{x:39.7,y:40.6,h:1.1,z:1.05*Math.max(.9,ho),r:DEFR,p:.5},g);f.k.x+=f.px;f.k.y+=f.py;cap(t>10.2&&t<14.4?'Dein Dorf feiert.':'');feuerwerk(dt)}
   F.className=(t<.5||(t>8.8&&t<9.75)?'dark ':'')+(t>14.8?'big':'');
   for(const a of f.A)if(a.to){const q=(t-a.t0)/a.d;if(q>=1){a.x=a.to[0];a.y=a.to[1];a.mov=0;a.ch=1;a.fa=f.ph?1:(a.x-a.y>1.2?2:a.y-a.x>1.2?0:1);a.to=null}else{const e=Math.max(0,q);a.mov=q>0?1:0;a.x=a.from[0]+(a.to[0]-a.from[0])*e;a.y=a.from[1]+(a.to[1]-a.from[1])*e;a.fa=5}}
   for(const p of f.sm){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}f.sm=f.sm.filter(p=>p.t<p.d);
   for(const b of f.br){b.vh-=9*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.h+=b.vh*dt;b.a+=b.w*dt;if(b.h<.09){b.h=.09;b.vh=Math.abs(b.vh)*.32;b.vx*=.55;b.vy*=.55;b.w*=.5;if(b.vh<.4)b.vh=0}}
   if(t>FT)filmEnd()}
 function feuerwerk(dt){const f=film;for(const p of f.pe){p.h-=p.v*dt;if(p.h<.02)p.h=6.5+R()}
-  if((f.nf-=dt)<=0){f.nf=.55+R()*.7;const x=34+R()*9,y=32+R()*7,c=[[1,.8,.3],[.45,.7,1],[1,.4,.35],[.6,1,.5]][R()*4|0],h=3.6+R()*1.8;f.fw.push({t:0,x,y,h,c,L:Array.from({length:26},()=>{const a=R()*6.3,u=R()*2-1,v=1.5+R()*.8,q=Math.sqrt(1-u*u);return[Math.cos(a)*q*v,u*v,Math.sin(a)*q*v]})})}
+  if((f.nf-=dt)<=0){f.nf=.55+R()*.7;const x=34+f.px+R()*9,y=32+f.py+R()*7,c=[[1,.8,.3],[.45,.7,1],[1,.4,.35],[.6,1,.5]][R()*4|0],h=3.6+R()*1.8;f.fw.push({t:0,x,y,h,c,L:Array.from({length:26},()=>{const a=R()*6.3,u=R()*2-1,v=1.5+R()*.8,q=Math.sqrt(1-u*u);return[Math.cos(a)*q*v,u*v,Math.sin(a)*q*v]})})}
   for(const w of f.fw)w.t+=dt;f.fw=f.fw.filter(w=>w.t<1.7)}
 function filmBild(){const f=film,t=f.t;
-  if(!f.ph){const k=ease((t-1.6)/2),sh=t>1.3&&k<1?(R()-.5)*.09:0,b=B('th'+f.age);DE.add(12.5,.012,12.5,0,4.4,4.4,5,0,ERD,.9);if(k>0)B('ruin').put(11,-.6*(1-k),11,0,1,1,1,1);if(k<1){M4.compose(V3(11+sh+k*.35,-k*2.2,11),Q4.setFromEuler(E4.set(k*.1,0,-k*.17)),V3(1,1,1));b.putM(M4,1);if(k<.4)flags(b,11+sh,-k*2.2,11,1)}
-    if(t>4.6){const q=ease((t-4.6)/1.4);B('ral').put(12.5,.1,12.5,0,1.9,1.9*q+.01,1.9);B('flag').put(12.5,.1+2.13*q,12.5,DEFR,2.1*q,2.1*q,2.1*q,0)}
-    if(t>3){feuer(11.8,.2,13.6,.8);feuer(13.6,.2,12.4,.7,.4)}for(const b of f.br)B('brock').putM(tilt(b.x,b.h,b.y,b.a,b.a*.7,b.a*.4,b.s));
+  if(!f.ph){const EX=11+f.ox,EY=11+f.oy,k=ease((t-1.6)/2),sh=t>1.3&&k<1?(R()-.5)*.09:0,b=B('th'+f.age);DE.add(EX+1.5,.012,EY+1.5,0,4.4,4.4,5,0,ERD,.9);if(k>0)B('ruin').put(EX,-.6*(1-k),EY,0,1,1,1,1);if(k<1){M4.compose(V3(EX+sh+k*.35,-k*2.2,EY),Q4.setFromEuler(E4.set(k*.1,0,-k*.17)),V3(1,1,1));b.putM(M4,1);if(k<.4)flags(b,EX+sh,-k*2.2,EY,1)}
+    if(t>4.6){const q=ease((t-4.6)/1.4);B('ral').put(EX+1.5,.1,EY+1.5,0,1.9,1.9*q+.01,1.9);B('flag').put(EX+1.5,.1+2.13*q,EY+1.5,DEFR,2.1*q,2.1*q,2.1*q,0)}
+    if(t>3){feuer(EX+.8,.2,EY+2.6,.8);feuer(EX+2.6,.2,EY+1.4,.7,.4)}for(const b of f.br)B('brock').putM(tilt(b.x,b.h,b.y,b.a,b.a*.7,b.a*.4,b.s));
     for(const s of f.sm){const q=s.t/s.d;rauch(s.x,s.z,s.y,s.s*(.6+q),s.s*7,.85*(1-q)*Math.min(1,s.t*5),[.8,.7,.58])}}
   else{for(const[x,y]of f.fires){B('trunk').put(x,0,y,.8,1,1,1);B('trunk').put(x,.04,y,2.2,1,1,1);feuer(x,.1,y,.75,x)}
     for(const p of f.pe)PA.add(p.x+Math.sin(now*1.2+p.s)*.25,p.h,p.y+Math.cos(now+p.s)*.2,p.w,2,now*2+p.s,Math.abs(Math.cos(now*3+p.s))*.8+.2,0,p.c,1);
@@ -1290,7 +1310,7 @@ function buildRig(k,lv=0){RL=lv;sd=77;const old=RIG[k];const g=new Geb;let D,A,P
 const UH=1/39; // alte Höhenangaben in Felder
 const TCOL=[lin('#1d50c4'),lin('#bd2418'),[1,1,1]];
 let R3=null,SC,KA,RT,QL=2,ERRG='';const VP=new T3.Matrix4,VI=new T3.Matrix4,SK=new T3.OrthographicCamera(-1,1,1,-1,1,120);
-const LI=8,UF={uNi:{value:0},uMi:{value:0},uFa:{value:V3(1,1,1)},uAm:{value:V3(1,1,1)},uLi:{value:Array.from({length:LI},()=>new T3.Vector4(0,-9,0,.01))},uT:{value:0},uSun:{value:V3(-.22,.74,.62).normalize()},uSC:{value:V3(2.5,2.12,1.6)},uSky:{value:V3(.66,.82,1.12)},uGr:{value:V3(.52,.42,.27)},uCam:{value:V3()},uSM:{value:null},uSV:{value:new T3.Matrix4},uSh:{value:1},uST:{value:1/1024},uFog:{value:null},uFo:{value:1},uNo:{value:null},uGm:{value:null},uWa:{value:null},uVp:{value:new T3.Vector2(1,1)}};
+const LI=8,UF={uLa:{value:V3(0,0,0)},uLb:{value:V3(0,0,0)},uLk:{value:new T3.Vector2(0,0)},uNi:{value:0},uMi:{value:0},uFa:{value:V3(1,1,1)},uAm:{value:V3(1,1,1)},uLi:{value:Array.from({length:LI},()=>new T3.Vector4(0,-9,0,.01))},uT:{value:0},uSun:{value:V3(-.22,.74,.62).normalize()},uSC:{value:V3(2.5,2.12,1.6)},uSky:{value:V3(.66,.82,1.12)},uGr:{value:V3(.52,.42,.27)},uCam:{value:V3()},uSM:{value:null},uSV:{value:new T3.Matrix4},uSh:{value:1},uST:{value:1/1024},uFog:{value:null},uFo:{value:1},uNo:{value:null},uGm:{value:null},uWa:{value:null},uVp:{value:new T3.Vector2(1,1)}};
 const GL_C=`
 uniform float uNi,uMi;uniform vec3 uFa,uAm;uniform vec4 uLi[8];
 uniform float uT,uSh,uST,uFo;uniform vec3 uSun,uSC,uSky,uGr,uCam;uniform sampler2D uSM,uFog,uNo;uniform mat4 uSV;
@@ -1309,7 +1329,7 @@ vec3 licht(vec3 b,vec3 n,vec3 p,float sh){float d=dot(n,uSun),w=clamp(d*.86+.14,
  return c;}
 `;
 const VS=`
-attribute vec3 color;attribute float tm,bone;attribute vec4 iA,iT;varying vec3 vC,vN,vP;varying float vY,vE;varying vec4 vG;uniform sampler2D uWa;uniform float uT;uniform vec4 uWin;uniform sampler2D uNo;uniform mat4 uSV;
+uniform vec3 uLa,uLb;uniform vec2 uLk;attribute vec3 color;attribute float tm,bone;attribute vec4 iA,iT;varying vec3 vC,vN,vP;varying float vY,vE;varying vec4 vG;uniform sampler2D uWa;uniform float uT;uniform vec4 uWin;uniform sampler2D uNo;uniform mat4 uSV;
 #ifdef SKIN
 uniform sampler2D uB;mat4 bm(float r){int x=int(bone+.5)*3,y=int(r+.5);vec4 a=texelFetch(uB,ivec2(x,y),0),b=texelFetch(uB,ivec2(x+1,y),0),c=texelFetch(uB,ivec2(x+2,y),0);return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}
 #endif
@@ -1335,6 +1355,9 @@ void main(){vec3 p=position,n=normal;
  w.xyz+=mat3(instanceMatrix)*n*au*.28*gu*sin(uT*6.3+p.x*17.+p.y*13.+ph);
 #endif
  vN=normalize(mat3(instanceMatrix)*n);vP=w.xyz;vY=p.y;vG=vec4(iT.rgb,iT.w);vE=step(1.5,tm);vC=color*mix(vec3(1.),iT.rgb*1.15,tm*(1.-vE));
+#ifdef LAUB
+ {float lg=smoothstep(0.,.05,color.g-color.b*1.1)*(1.-smoothstep(1.2,1.45,color.r/max(.01,color.g))),lz=fract(sin(dot(instanceMatrix[3].xz,vec2(41.3,17.9)))*2375.3);vec3 lt=lz<uLk.y?uLb:uLa;float la=lz<uLk.y?max(uLk.x,.9):uLk.x;vC=mix(vC,lt*dot(color,vec3(.3,.6,.1))/dot(lt,vec3(.3,.6,.1)),lg*la);}
+#endif
 #ifdef TIEFE
  gl_Position=uSV*w;
 #else
@@ -1379,7 +1402,7 @@ function B(k){if(BA[k])return BA[k];if(k.endsWith('~')){const j=k.slice(0,-1);LQ
 function bau(k){sd=[...k].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)&0xffffff|1;const lv=+k.split('@')[1]||0;k=k.split('@')[0];
   if(UK[k]||QU[k]&&k!=='pf'||k==='kar'||k==='cav'||k==='spa'||k==='sle'||k==='ram'||k==='rab'||k==='moe'){const r=buildRig(k,lv),b=new Batch(r.geo,mat({SKIN:1},{uB:{value:r.tex}}));b.an=r.an;return b}
   const g=new Geb,w=WINDY[k],gr=k==='gras';(MB[k]||MN[k])(g);if(!gr&&k!=='flag'&&k!=='korn'&&k!=='pfeil')g.bake(MB[k]?.55:.42);
-  const m=k==='flag'?MA.flag:gr?MA.gras:w?(MA['w'+w]=MA['w'+w]||mat({WIND:1},{uWin:{value:new T3.Vector4(...w)}})):MA.fest;return new Batch(g.geo(),m,!(gr||k==='korn'||k==='flow'||k==='pfeil'||k==='rs0'||k==='rs1'||k==='rk0'||k==='rk1'))}
+  const m=k==='flag'?MA.flag:gr?MA.gras:w?(MA['w'+w+/^(oak|fern|bush)/.test(k)]=MA['w'+w+/^(oak|fern|bush)/.test(k)]||mat(/^(oak|fern|bush)/.test(k)?{WIND:1,LAUB:1}:{WIND:1},{uWin:{value:new T3.Vector4(...w)}})):MA.fest;return new Batch(g.geo(),m,!(gr||k==='korn'||k==='flow'||k==='pfeil'||k==='rs0'||k==='rs1'||k==='rk0'||k==='rk1'))}
 /* ---------- Bodenzeichen und Teilchen ---------- */
 class Quads{constructor(flat,over){this.n=0;this.cap=1500;const c=this.cap;this.P=new Float32Array(c*4);this.Q=new Float32Array(c*4);this.C=new Float32Array(c*4);const g=this.g=new T3.InstancedBufferGeometry;g.setAttribute('position',new T3.Float32BufferAttribute([-.5,-.5,0,.5,-.5,0,.5,.5,0,-.5,.5,0],3));g.setIndex([0,1,2,0,2,3]);const f=a=>{const q=new T3.InstancedBufferAttribute(a,4);q.setUsage(T3.DynamicDrawUsage);return q};g.setAttribute('iP',f(this.P));g.setAttribute('iQ',f(this.Q));g.setAttribute('iC',f(this.C));
     const m=new T3.ShaderMaterial({uniforms:UF,transparent:true,depthWrite:false,depthTest:!over,blending:T3.CustomBlending,blendSrc:T3.OneFactor,blendDst:T3.OneMinusSrcAlphaFactor,side:T3.DoubleSide,polygonOffset:flat,polygonOffsetFactor:-2,polygonOffsetUnits:-4,
@@ -1410,9 +1433,11 @@ function feuer(x,h,y,s,q=0){for(let j=0;j<5;j++){const t=(now*1.5+j/5+q)%1;glut(
 /* ---------- Boden, Wasser, Nebel ---------- */
 const NM=256,nm=new Float32Array(NM*NM);{let q=9;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;for(const[st,am]of[[64,.5],[32,.3],[16,.22],[8,.16],[4,.12],[2,.1]]){const n=NM/st,L=Array.from({length:n*n},rnd);for(let y=0;y<NM;y++)for(let x=0;x<NM;x++){const X=x/st,Y=y/st,i=X|0,j=Y|0,u=X-i,v=Y-j,U=u*u*(3-2*u),W=v*v*(3-2*v),g=(a,b)=>L[(b%n)*n+a%n];nm[y*NM+x]+=am*((g(i,j)*(1-U)+g(i+1,j)*U)*(1-W)+(g(i,j+1)*(1-U)+g(i+1,j+1)*U)*W-.5)}}}
 const ns=(x,y)=>{x=(x%NM+NM)%NM;y=(y%NM+NM)%NM;const i=x|0,j=y|0,u=x-i,v=y-j,a=(i+1)%NM,b=(j+1)%NM;return(nm[j*NM+i]*(1-u)+nm[j*NM+a]*u)*(1-v)+(nm[b*NM+i]*(1-u)+nm[b*NM+a]*u)*v};
-const rh=(x,y,k)=>{const v=Math.sin(x*127.1+y*311.7+k*74.7)*43758.5453;return v-Math.floor(v)};
+const rh=(x,y,k)=>{const v=Math.sin(x*127.1+y*311.7+k*74.7+(S.sd||0))*43758.5453;return v-Math.floor(v)};
 let deco=[],GM,WM,gTex,wTex,GQ=0,grasSig='';const GP=PH?512:768;
-function paint(){if(!R3)return;
+// Jahreszeit der Karte: 0 Sommer, 1 Hochsommer, 2 Herbst, 3 Frühling. Boden [Grundton, Zuwachs, Waldboden], Laub [Ton A, Ton B, Stärke, Anteil B]
+const JZ=[[92,54,128,25,60,18,84,104,44],[110,50,128,20,62,16,98,102,48],[106,42,112,22,60,14,122,88,44],[90,48,131,24,62,19,84,108,48]],JL=[[[1,1,1],[1,1,1],0,0],[[.42,.45,.07],[.5,.42,.08],.55,.3],[[.62,.17,.03],[.78,.42,.05],.92,.5],[[.3,.55,.1],[.95,.5,.62],.35,.24]];
+function paint(){if(!R3)return;const jz=JZ[S.jz||0],jl=JL[S.jz||0],sd=(S.sd||0)*3;UF.uLa.value.set(...jl[0]);UF.uLb.value.set(...jl[1]);UF.uLk.value.set(jl[2],jl[3]);
   const fw=new Float32Array(N*N),ft=new Float32Array(N*N),fd=new Float32Array(N*N),blur=(a,n)=>{while(n--){const b=a.slice();for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0,k=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(inn(x+i,y+j)){const w=(i?1:2)*(j?1:2);s+=b[(y+j)*N+x+i]*w;k+=w}a[y*N+x]=s/k}}return a};
   for(let i=0;i<N*N;i++)if(S.ter[i])fw[i]=1;
   deco=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(S.ter[I(x,y)])continue;const h=rh(x,y,1),wet=[[1,0],[-1,0],[0,1],[0,-1]].some(q=>inn(x+q[0],y+q[1])&&S.ter[I(x+q[0],y+q[1])]);
@@ -1421,9 +1446,9 @@ function paint(){if(!R3)return;
   for(const e of S.b)if(e.k==='th')for(let j=-2;j<5;j++)for(let i=-2;i<5;i++)if(inn(e.x+i,e.y+j))fd[I(e.x+i,e.y+j)]=Math.max(fd[I(e.x+i,e.y+j)],.8);
   blur(fw,1);blur(ft,1);blur(fd,2);
   const at=(a,x,y)=>{x-=.5;y-=.5;const i=Math.max(0,Math.min(N-2,x|0)),j=Math.max(0,Math.min(N-2,y|0)),u=Math.max(0,Math.min(1,x-i)),v=Math.max(0,Math.min(1,y-j)),k=j*N+i;return(a[k]*(1-u)+a[k+1]*u)*(1-v)+(a[k+N]*(1-u)+a[k+N+1]*u)*v},sm=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)};
-  const d=gTex.image.data;for(let py=0;py<GP;py++)for(let px=0;px<GP;px++){const x=(px+.5)*N/GP,y=(py+.5)*N/GP,n1=ns(x*5,y*5),n2=ns(x*22+40,y*22+90),n3=ns(x*47,y*47);let q=sm(-.3,.35,n1+n2*.3),r=92+q*54,g=128+q*25,b=60+q*18;const l=1+n3*.18+n2*.14;r*=l;g*=l;b*=l;
+  const d=gTex.image.data;for(let py=0;py<GP;py++)for(let px=0;px<GP;px++){const x=(px+.5)*N/GP,y=(py+.5)*N/GP,n1=ns(x*5+sd,y*5+sd),n2=ns(x*22+40,y*22+90),n3=ns(x*47,y*47);let q=sm(-.3,.35,n1+n2*.3),r=jz[0]+q*jz[1],g=jz[2]+q*jz[3],b=jz[4]+q*jz[5];const l=1+n3*.18+n2*.14;r*=l;g*=l;b*=l;
     const mix=(R2,G2,B2,A2)=>{r+=(R2-r)*A2;g+=(G2-g)*A2;b+=(B2-b)*A2};
-    const f=at(ft,x,y);if(f>.02)mix(84+n3*30,104+n3*26,44,sm(.12,.75,f+n2*.5)*.7);
+    const f=at(ft,x,y);if(f>.02)mix(jz[6]+n3*30,jz[7]+n3*26,jz[8],sm(.12,.75,f+n2*.5)*.7);
     const e=at(fd,x,y);if(e>.02)mix(196+n3*50,156+n3*42,98+n3*30,sm(.25,.8,e+n2*.9)*.85);
     const v=at(fw,x,y);if(v>.01){const z=v+n2*.16;mix(236,208,146,sm(.1,.3,z)*.95);mix(150,140,110,sm(.4,.7,z)*.8)}
     const k=(py*GP+px)*4;d[k]=Math.max(0,Math.min(255,r));d[k+1]=Math.max(0,Math.min(255,g));d[k+2]=Math.max(0,Math.min(255,b));d[k+3]=255}
@@ -1507,7 +1532,7 @@ function shadowPass(){
 const bKey=(k,a,o=0)=>k==='far'||k==='uni'||k==='mkt'||k==='kap'||k==='sch'||k==='mil'||k==='brg'||k==='bru'||k==='fuh'||k==='str'||k==='bli'?k:k==='th'?'th'+a:k==='tow'?'tow'+(a>1&&has(o,'armb')?3:a):k+(a?1:0);
 const LINK=[[1,1,0],[2,0,1],[4,-1,0],[8,0,-1]];
 const links=(x,y,o,L)=>LINK.reduce((m,[b,i,j])=>{const X=x+i,Y=y+j;if(!inn(X,Y))return m;const e=get(occ[I(X,Y)]);return e&&e.o===o&&(isW(e)||e.k==='tow')||L&&L.some(q=>q[0]===X&&q[1]===Y)?m|b:m},0);
-const treeH=e=>(e.x*73+e.y*151)%97/97,treeKey=e=>{const h=treeH(e);return Math.sin(e.x*.31)+Math.cos(e.y*.27)+h*.8>.35?'pine'+e.v%3:Math.sin(e.x*.55+e.y*.35)>.72?'oak3':'oak'+e.v%3};
+const treeH=e=>(e.x*73+e.y*151)%97/97,treeKey=e=>{const h=treeH(e),q=S.sd||0;return Math.sin(e.x*.31+q)+Math.cos(e.y*.27+q*1.7)+h*.8>[.35,.35,.75,.55][S.jz||0]?'pine'+e.v%3:Math.sin(e.x*.55+e.y*.35+q)>.72?'oak3':'oak'+e.v%3};
 const VZ=new WeakMap,vz=e=>{let v=VZ.get(e);if(!v)VZ.set(e,v={a:null,x:e.x,y:e.y,p:R(),an:'',bl:1,row:0,t0:now,key:'',op:0});return v};
 function pose(b,n,p,v,loop=true){const A=b.an[n]||b.an.idle,f=loop?(p%1)*A.n:Math.min(.999,p)*(A.n-1),i=Math.floor(f);let a=A.r+i,c=A.r+(loop?(i+1)%A.n:Math.min(A.n-1,i+1)),m=f-i;if(v){if(v.an!==n){if(v.an)v.bl=0;v.from=v.row;v.an=n}if(v.bl<1){v.bl=Math.min(1,v.bl+Math.max(.012,fdt)*6.5);c=m>.5?c:a;a=v.from;m=v.bl}else v.row=m>.5?c:a}return[a,c,m]}
 const MW={w:'ww',g:'wg',f:'wf'},MS=.95,PH2=Math.PI/2;
@@ -1785,6 +1810,7 @@ function helpHtml(){
   const br={s:['Stadt','Mehr Ertrag, Wohnraum und Zufriedenheit'],w:['Waffen','Schaden und Rüstung deiner Truppen'],t:['Truppen','Ausbildung, Leben und Größe der Armee'],d:['Türme','Türme, Mauern und Tore']};
   return S1('Erste Schritte',`<p>Dein Ziel: die rote Burg am anderen Ende der Karte zerstören, ohne deine eigene zu verlieren.</p><p>Schicke zuerst drei Dorfbewohner zu den Beeren und zwei in den Wald. Tippe dann auf deine Burg und bilde laufend neue Dorfbewohner aus. Baue ein Haus, bevor der Platz ausgeht, danach ein Lager am Wald und einen Wachturm neben die Burg.</p><p>Oben im Spiel steht immer das nächste Ziel. Tippe darauf, dann siehst du die ganze Kette mit Begründungen. „Zeigen“ wählt gleich das Passende aus, und jedes erreichte Ziel bringt Rohstoffe.</p>`,1)
   +S1('Steuerung am Handy',R2([['Antippen','Wählt eine Einheit, ein Gebäude oder ein Vorkommen aus'],['Doppelt tippen','Wählt alle Einheiten derselben Art im Bild'],['Mit Auswahl auf den Boden tippen','Dorthin laufen'],['Mit Auswahl auf Baum, Beeren, Gold oder Acker','Dorfbewohner sammeln dort'],['Mit Auswahl auf ein Tier','Dorfbewohner jagen es'],['Mit Auswahl auf eine Baustelle oder ein beschädigtes Gebäude','Bauen oder reparieren'],['Mit Auswahl auf einen Gegner','Angreifen'],['Burg oder Kaserne wählen, dann auf die Karte','Setzt den Sammelpunkt für neue Leute, auch auf Bäume oder Beeren'],['Mit einem Finger ziehen','Karte bewegen'],['Zwei Finger','Zoomen und bewegen. Drehst du die Finger, dreht sich auch die Ansicht'],['Übersichtskarte antippen','Dorthin springen'],['✕ unten rechts','Auswahl aufheben oder Bauen abbrechen']]))
+  +S1('Jede Karte ist neu','<p>Bei jedem neuen Spiel wird die Karte ausgewürfelt. Es gibt fünf Landschaften: '+KT.join(', ')+'. Dazu wechseln die Jahreszeit, deine Startecke und die Lage von Beeren, Gold und Wald rund um die Burg. Landschaft, Startecke und Jahreszeit sind nie dieselben wie in der Partie davor.</p><p>Beide Seiten haben immer gleich gute Bedingungen. Die Jahreszeit verändert nur das Aussehen.</p>')
   +S1('Auf mehreren Geräten spielen','<p>In der App liegt dein Spielstand auf dem jeweiligen Gerät. Unter Einstellungen kannst du ihn mit „Spielstand mitnehmen“ als Code kopieren und auf einem anderen Gerät einsetzen.</p><p>Im Querformat liegen Karte, Auswahl und Knöpfe nebeneinander in der unteren Leiste, hochkant übereinander.</p>')
   +S1('Steuerung am Computer',R2([['Linksklick','Auswählen, beim Bauen direkt platzieren'],['Links ziehen','Rahmen um mehrere Einheiten'],['Rechtsklick','Befehl: laufen, sammeln, jagen, bauen, angreifen, Sammelpunkt'],['Rechts ziehen','Karte bewegen'],['Mausrad','Zoomen'],['Q und E','Ansicht drehen'],['W A S D oder Pfeiltasten','Karte bewegen'],['1, 2, 3','Gruppe wählen, zweimal springt hin. Mit Umschalt speicherst du die Auswahl als Gruppe'],['F, B, N','Forschen, Befehle, nächster Untätiger'],['G und T','Angriff, Spieltempo'],['Leertaste','Pause'],['Escape','Auswahl aufheben, Fenster schließen, sonst Pause']]))
   +S1('Knöpfe und Anzeigen',R2([['Leiste oben','Nahrung, Holz, Gold, Leute und verfügbare Plätze, Stimmung'],['Volk','Öffnet Stimmung und Steuern'],['1× / 2×','Spieltempo'],['II','Pause, speichert den Stand'],['Forschen','Öffnet den Forschungsbaum und zeigt den Fortschritt'],['Untätig','Springt zum nächsten Dorfbewohner ohne Arbeit'],['Armee','Wählt alle Truppen'],['Rahmen','Danach mit dem Finger einen Rahmen ziehen'],['Angriff','Danach das Ziel antippen: Die Truppe bekämpft unterwegs alles, was ihr begegnet'],['Fackeln und Laternen','Abends wird es dunkel, das ist reine Optik und ändert nichts an Sicht oder Kampf. Im Hauptmenü unter Einstellungen lässt sich das ausschalten'],['Goldener Balken','Diese Einheit legt gerade neue Ausrüstung an'],['Weißer Rahmen auf der Übersicht','Dein Bildausschnitt. Weiß sind deine Leute, Rot Gegner, Ocker Wild']]))
@@ -1879,7 +1905,7 @@ document.addEventListener('visibilitychange',()=>{if(ac)try{document.hidden?setT
 addEventListener('pointerup',()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume();Ton.start()}catch(e){}});
 const lv=()=>{for(const b of $('lvl').children)b.className=+b.dataset.l===level?'on':''};
 $('lvl').onclick=e=>{const b=e.target.closest('button');if(b){level=+b.dataset.l;lv()}};
-$('new').onclick=()=>{demo=false;newGame(level);cam.z=vw<600?1.05:1.2;cam.r=DEFR;look(39.5,40);begin()};
+$('new').onclick=()=>{demo=false;newGame(level);cam.z=vw<600?1.05:1.2;cam.r=DEFR;look(HC(0,0),HC(0,1)+.5);begin();say(`${KT[S.typ]} ${KZ[S.jz]}`)};
 $('cont').onclick=async()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}if(demo){const b=$('cont');b.disabled=true;await wolke.warte();b.disabled=false;if(wolke.streit)return;if(demo)try{laden()}catch(e){store.del('bf-save');$('cont').hidden=true;return}}begin()};
 $('kh').onclick=()=>{wolke.m.b=wolke.cl.tok;wolke.m.d=true;wolke.merk();wolke.zu();wolke.hoch()};$('kw').onclick=()=>wolke.nimm();
 // Einstellungen: eine Zeile je Punkt [Schlüssel, Name, Erklärung, [[Wert, Beschriftung]…], Vorgabe, Wirkung]
@@ -1925,7 +1951,7 @@ function frame(t){if(api.noLoop&&t!==-1)return requestAnimationFrame(frame);if(t
   // Läuft es dauerhaft unter etwa 28 Bildern, wird die Auflösung stufenweise gesenkt
   if(dt>0&&dt<.1&&!document.hidden&&(run&&!hold||film||demo)){avT+=dt;avN++;if(avN>=45){const m=avT/avN;avT=avN=0;if(warm>0)warm--;else if(m>.0235){if(++slow>1){slow=0;lower()}}else slow=0}}else{avT=avN=0}
   requestAnimationFrame(frame)}
-const api=window.bergfried={mkU,mkB,moveTo,nt:0,ring(){this.nt=1;for(let i=33;i<=46;i++)for(const[x,y]of[[i,33],[i,46],[33,i],[46,i]]){const e=get(occ[I(x,y)]);if(e&&e.c==='r'){mark(e,0);id2.delete(e.id);S.r=S.r.filter(q=>q!==e)}S.ter[I(x,y)]=0;if(fits('wal',x,y))mkB(x===39&&y===46?'tor':'wal',0,x,y,true)}this.nt=blds(0,'tor').length},get S(){return S},step,units,blds,cap,ai,auto:false,stop(){run=false},get sel(){return sel},look,toS,get place(){return place},play,AU,EX,ct,jobs,FL,flock,hitA,get film(){return film},get vis(){return vis},TE,GO,waveSize,gated,factors,income,get hold(){return hold},get cam(){return cam},icon,BA,B,B3:()=>R3,draw,frame,kam,toW,pick,filmStep,set now(v){now=v},get now(){return now},get QL(){return QL},set QL(v){QL=v},set maxD(v){maxD=v;resize()},noLoop:false,setCam(o){Object.assign(cam,o)},endFilm:()=>filmEnd(),paint,clamp,command,tausch,befehl,feuern,ruhm,fhX,orteN,flaeche,get ziel(){return ziel},get phase(){return phFest},set phase(v){phFest=v;sky()},treten,wolke,save,Ton,klang,rLine,rSet,road,pose,karren};
+const api=window.bergfried={mkU,mkB,moveTo,nt:0,ring(){this.nt=1;for(let i=33;i<=46;i++)for(const[x,y]of[[i,33],[i,46],[33,i],[46,i]]){const e=get(occ[I(x,y)]);if(e&&e.c==='r'){mark(e,0);id2.delete(e.id);S.r=S.r.filter(q=>q!==e)}S.ter[I(x,y)]=0;if(fits('wal',x,y))mkB(x===39&&y===46?'tor':'wal',0,x,y,true)}this.nt=blds(0,'tor').length},get S(){return S},step,units,blds,cap,ai,auto:false,stop(){run=false},get sel(){return sel},look,toS,get place(){return place},play,AU,EX,ct,jobs,FL,flock,hitA,get film(){return film},get vis(){return vis},TE,GO,waveSize,gated,factors,income,get hold(){return hold},get cam(){return cam},icon,BA,B,B3:()=>R3,draw,frame,kam,toW,pick,filmStep,set now(v){now=v},get now(){return now},get QL(){return QL},set QL(v){QL=v},set maxD(v){maxD=v;resize()},noLoop:false,setCam(o){Object.assign(cam,o)},endFilm:()=>filmEnd(),paint,clamp,command,tausch,befehl,feuern,ruhm,fhX,orteN,flaeche,get ziel(){return ziel},get phase(){return phFest},set phase(v){phFest=v;sky()},treten,wolke,save,Ton,klang,newGame,HM,KT,KZ,rLine,rSet,road,pose,karren};
 const hot=window.claude&&window.claude.hot;let booted=false,late=null;
 function resume(d){S=d.S;cam=camOK(d.cam);demo=false;rebuild();fogNew=true;fog();menu('Pause','Das Spiel wurde aktualisiert. Dein Stand ist noch da.')}
 // Der Zwischenstand der Umgebung kommt, wann er will: Das Spiel startet immer sofort
