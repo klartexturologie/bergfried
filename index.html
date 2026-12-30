@@ -91,6 +91,7 @@ canvas{display:block}
 @media(pointer:fine){#act{scrollbar-width:thin;scrollbar-color:#a08256 #0004}#act button:hover:not(.no),#side button:hover,#grp button:hover{border-color:#ffe2a0}}
 #btns.k>*:not(#konf){display:none}#konf{display:grid;gap:12px}#konf p{font-weight:700}#konf button{min-height:66px;padding:8px 14px;border-radius:5px;border:2px solid #a08256;background:linear-gradient(#f1e4c8,#cdb88f);color:var(--dark)}#konf button b{display:block;font-size:20px}#konf button span{font-size:15px}#wo{font-size:14px!important;opacity:.85}#cont:disabled{opacity:.6}
 .mit>div:first-child{flex:1 1 100%!important}.mk{display:flex;flex-wrap:wrap;gap:8px}.mit button{min-height:46px;padding:0 16px;border-radius:6px;border:2px solid #a08256;background:#0008;font-size:16px;font-weight:700}.mit button:disabled{opacity:.4}#mok{background:linear-gradient(#b5352a,#7d1f18);border-color:#d9a56a}#mfe{width:100%;height:96px;font:13px/1.3 monospace;background:#0009;color:#f1e4c8;border:1px solid #a08256;border-radius:6px;padding:8px;-webkit-user-select:text;user-select:text}
+.zl .zc p span{color:#3a2413;font-weight:800}.zl .ei{border-left:4px solid #e2703a;padding-left:12px}.zl .ei p b{font-size:15px;color:#ffb48a}#goal.ei{border-color:#e2703a;color:#ffd9bf}
 .noziel #goal{display:none!important}
 #ver{font-size:14px!important;margin-top:4px!important;opacity:.85}
 </style></head><body>
@@ -114,7 +115,7 @@ canvas{display:block}
   <div id="btns" hidden><button id="cont" class="alt" hidden>Weiterspielen</button>
     <div id="konf" hidden><p>Es gibt zwei Spielstände. Mit welchem willst du weiterspielen? Der andere wird überschrieben.</p><button id="kh"></button><button id="kw"></button></div>
     <div id="lvl"><button data-l="0">Leicht</button><button data-l="1">Mittel</button><button data-l="2">Schwer</button></div>
-    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 25 vom 30.12.2026</p><p id="wo"></p></div>
+    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 26 vom 30.12.2026</p><p id="wo"></p></div>
 </section>
 <script>/**
  * @license
@@ -127,7 +128,7 @@ canvas{display:block}
 {
 const PH=matchMedia('(pointer:coarse)').matches; // Handy oder Tablet: gröberer Boden, kleinere Schattenkarte
 // Fehler sichtbar machen statt stehen zu bleiben
-const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 25)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
+const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 26)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
 const $=i=>document.getElementById(i),N=52,TAU=Math.PI*2,R=Math.random;
 const cv=$('map'),mc=$('mini').getContext('2d');
 
@@ -295,7 +296,7 @@ const mkR=(k,x,y)=>{if(inn(x,y)&&!S.ter[I(x,y)]&&!occ[I(x,y)])add({c:'r',k,x,y,n
 const units=(o,k)=>S.u.filter(u=>u.o===o&&(!k||u.k===k)),blds=(o,k)=>S.b.filter(b=>b.o===o&&(!k||b.k===k));
 const cap=o=>{const x=(has(o,'quart')?8:0)+(has(o,'heer')?12:0),h=has(o,'kanal')?8:6;return Math.min(70+x,blds(o).reduce((n,b)=>n+(b.pr<1?0:b.k==='th'?8+(b.ex>=1?8:0):b.k==='hou'?h+(b.ex>=1?4:0):b.k==='brg'?10:0),x))};
 const can=(o,t)=>['f','w','g'].every(k=>S.p[o][k]>=(t[k]||0));
-const pay=(o,t,m=1)=>{for(const k of['f','w','g'])S.p[o][k]-=m*(t[k]||0)};
+const pay=(o,t,m=1)=>{for(const k of['f','w','g'])S.p[o][k]-=m*(t[k]||0);if(!o&&m>0)inc('aus_w',t.w||0)};
 
 // Drei Beerenfelder in Sichtweite jeder Burg
 function berries(){S.bf=1;for(const[x,y]of[[33,38],[33,39],[32,38],[32,39],[33,40],[32,40],[45,38],[46,38],[45,39],[46,39],[45,40],[46,40],[40,45],[41,45],[42,45],[40,46],[41,46],[42,46]]){mkR('berry',x,y);mkR('berry',N-1-x,N-1-y)}}
@@ -511,7 +512,7 @@ function hurt(T,n,by){
   if(T.c==='u'&&by&&by.c==='u'){if((T.a==='idle'||T.zr)&&by.hp>0&&T.k!=='hei'&&T.k!=='spa'&&T.k!=='sle'&&T.k!=='bmr'){if(T.o||demo)order(T,'att',by);else{T.au=1;const p=T.po=T.po||[T.x,T.y];if(nah(T,by,p,T.zr?2.5:0)){order(T,'att',by);T.au=1}}}}
   if(T.k==='tow'&&T.ex>=1&&by&&by.c==='u'&&by.k!=='bow'&&!SG(by.k))hurt(by,2.5,0);
   if(T.o===0&&!demo&&warnT<=0){warnT=9;say(T.c==='b'?'Dein Dorf wird angegriffen':'Deine Leute werden angegriffen');ping={x:cx(T),y:cy(T),t:6};klang('alarm')}
-  if(T.hp<=0){if(T.c==='u')S.p[T.o].war=Math.min(20,S.p[T.o].war+(has(T.o,'sold')?.6:1.2));S.p[T.o].lost++;S.p[1-T.o].kills++;if(T.o){inc('kill');fhX(T.c==='b'?isW(T)?1:4:T.k==='vil'?.5:1)}if(by&&by.c==='u'&&by.o!==T.o&&by.hp>0)ruhm(by,T.c==='b'?2:T.k==='vil'?.5:1);fx.push({x:cx(T),y:cy(T),t:0,b:T.c==='b'?size(T):0,k:T.k,ag:S.p[T.o].age,up:T.up||0,o:T.o,d:(T.fa|0)&4|3})}
+  if(T.hp<=0){if(T.c==='u')S.p[T.o].war=Math.min(20,S.p[T.o].war+(has(T.o,'sold')?.6:1.2));S.p[T.o].lost++;S.p[1-T.o].kills++;if(T.o){inc('kill');if(T.c==='b'&&!isW(T))inc('zer');fhX(T.c==='b'?isW(T)?1:4:T.k==='vil'?.5:1)}if(by&&by.c==='u'&&by.o!==T.o&&by.hp>0)ruhm(by,T.c==='b'?2:T.k==='vil'?.5:1);fx.push({x:cx(T),y:cy(T),t:0,b:T.c==='b'?size(T):0,k:T.k,ag:S.p[T.o].age,up:T.up||0,o:T.o,d:(T.fa|0)&4|3})}
 }
 const def=T=>T.c==='b'?(T.k==='tow'||isW(T))&&has(T.o,'dick')?.75:1:T.c!=='u'||T.k==='vil'||SG(T.k)?1:(has(T.o,'leder')?.9:1)*(has(T.o,'kette')?.88:1)*(has(T.o,'platte')?.85:1);
 const atk=(k,o,T)=>(k==='vil'?has(o,'miliz')?2:1:SG(k)?has(o,'ramme')?1.4:1:[.85,1,1,1.06][mood(o)]*(k==='spr'&&has(o,'speer')?1.2:1)*(k!=='bow'&&has(o,'stahl')?1.15:1)*(k==='bow'?(has(o,'bogen')?1.1:1)*(has(o,'pfeil')?T.c==='b'?1.5:1.2:1):1));
@@ -559,7 +560,7 @@ function tickU(u,dt){
     }
   }else if(u.a==='ret'){
     const d=dropFor(u);if(!d){u.a='idle';return}
-    if(near(u,d,.86,dt)){const q=u.ca*(d.k==='lag'&&d.ex>=1?1.15:1);S.p[u.o][u.ct]+=q;if(!u.o){inc(u.ct,q);if(u.fi)inc('fisch',q)}u.ca=0;u.path=[];u.rp=0;const r=get(u.rs);
+    if(near(u,d,.86,dt)){const q=u.ca*(d.k==='lag'&&d.ex>=1?1.15:1);S.p[u.o][u.ct]+=q;if(!u.o){inc(u.ct,q);if(u.fi)inc('fisch',q);if((get(u.rs)||{}).k==='far')inc('ernte',q)}u.ca=0;u.path=[];u.rp=0;const r=get(u.rs);
       if(r&&(r.c==='b'||r.n>0)){u.a='gat';u.tg=r.id}else nextJob(u,u.ct,u.x,u.y)}
     else if(u.fl>6){u.a='idle'}
   }else if(u.a==='pfl'){tickPf(u,dt)
@@ -605,7 +606,7 @@ function tickR(u,dt){let q=u.rx>=0&&S.rq.find(q=>q.x===u.rx&&q.y===u.ry);
   if(!q){if(u.rp>0&&u.rx===-2)return;const F=S.rq.filter(q=>!(q.no>S.t)&&(!q.k||[[1,0],[-1,0],[0,1],[0,-1]].some(d=>!blocked(q.x+d[0],q.y+d[1],0)))),d=q=>Math.hypot(q.x+.5-u.x,q.y+.5-u.y)+(S.u.some(v=>v!==u&&v.a==='str'&&v.rx===q.x&&v.ry===q.y)?30:0);q=F.sort((a,b)=>d(a)-d(b))[0];
     if(!q){if(S.rq.some(q=>q.no>S.t))return;const T=get(u.bk);if(T&&(T.c==='b'||T.n>0))order(u,'gat',T);else{u.a='idle';u.rs=0}return}u.rx=q.x;u.ry=q.y;u.path=[];u.fl=0;u.rp=0}
   if(u.fl>3){q.no=S.t+4;q.v=(q.v||0)+1;u.rx=-1;u.fl=0;u.path=[];if(q.v>4){S.rq=S.rq.filter(v=>v!==q);S.p[0].w+=q.k?14:3;say('Ein Straßenfeld ist nicht erreichbar, das Holz ist zurück')}return}
-  if(near(u,{c:'b',k:'str',x:q.x,y:q.y},.86,dt)){face(u,q.x+.5,q.y+.5);u.wk=1;q.p+=dt/(q.k?3:.8)*(has(0,'stein')?1.25:1);if(q.p>=1){rSet(q.x,q.y,q.k?2:1);S.rq=S.rq.filter(v=>v!==q);u.rx=-1;inc('str');if(!S.rq.length){say('Straße fertig');beep(520,780,.2)}}}}
+  if(near(u,{c:'b',k:'str',x:q.x,y:q.y},.86,dt)){face(u,q.x+.5,q.y+.5);u.wk=1;q.p+=dt/(q.k?3:.8)*(has(0,'stein')?1.25:1);if(q.p>=1){rSet(q.x,q.y,q.k?2:1);S.rq=S.rq.filter(v=>v!==q);u.rx=-1;inc('str');if(q.k)inc('brue');if(!S.rq.length){say('Straße fertig');beep(520,780,.2)}}}}
 // ---- Ochsenkarren ----
 const kLast=o=>(has(o,'fuhrw')?1.5:1)*(blds(o,'fuh').some(b=>b.ex>=1)?1.3:1);
 function karren(){for(const o of[0,1]){const F=blds(o,'fuh').filter(b=>b.pr>=1).slice(0,2),n=F.length*(has(o,'fuhrw')?3:2),K=S.kr.filter(k=>k.o===o);if(K.length>n)S.kr.splice(S.kr.indexOf(K[0]),1);else if(K.length<n){const f=F[K.length%F.length];let p=null;for(let j=-1;j<3&&!p;j++)for(let i=-1;i<3;i++)if(!blocked(f.x+i,f.y+2+j*0+(j>0?j-1:0),o)&&(i<0||i>1||1)){p=[f.x+i+.5,f.y+2.5+(j>0?j-1:0)];break}if(p&&!blocked(p[0],p[1],o))S.kr.push({c:'u',id:S.id++,k:'kar',o,x:p[0],y:p[1],a:'neu',path:[],cd:0,rp:0,fl:0,ca:0,ct:null,ph:R()*6,sc:0,mov:0,wk:0})}}}
@@ -794,20 +795,54 @@ const AU=[
  {k:'fund',t:'Entdecke # Fundorte mit dem Späher',n:[2,2,3],r:{f:50,g:30},q:()=>nU('spa')&&S.exp.filter(x=>!x).length>700},
  {k:'tausch',t:'Tausche # Rohstoffe am Markt',n:[100,200,400],r:{f:40,w:40,g:15},q:()=>nB('mkt')},
  {k:'kiste',t:'Sammle # Schatzkisten ein',n:[2,3,4],r:{w:60,g:30},q:()=>S.t>120},{k:'rang',t:'Erreiche # Beförderungen im Kampf',n:[1,3,5],r:{f:60,g:40},q:()=>nU('spr')+nU('bow')>3},{k:'ort',t:'Erobere # Schlüsselorte',n:[1,2,2],r:{f:50,w:50,g:30},q:()=>S.n.some(n=>n.o)&&nU('spr')+nU('bow')>3},
- {k:'fisch',t:'Fange # Nahrung beim Fischen',n:[60,120,250],r:{w:50,g:20},q:()=>nB('fih')||fuL('fish').length>0},{k:'pflanz',t:'Pflanze # Bäume',n:[4,8,12],r:{f:50,w:30},q:()=>S.t>150}];
-const jV=j=>{const A=AU[j.i];return Math.max(0,Math.min(j.n,A.abs?A.abs():ct(A.k)-j.b))};
-function newJob(tausch){const a=S.p[0].age,L=AU.map((A,i)=>i).filter(i=>!S.au.some(j=>j.i===i)&&i!==S.lj&&(!AU[i].q||AU[i].q())&&!(AU[i].k!=='jagd'&&S.au.some(j=>AU[j.i].k==='jagd')&&WI[AU[i].k]));if(!L.length)return;const i=!tausch&&S.t<200&&!S.au.length?0:L[R()*L.length|0];S.au.push({i,n:AU[i].n[a],b:ct(AU[i].k),a})}
+ {k:'fisch',t:'Fange # Nahrung beim Fischen',n:[60,120,250],r:{w:50,g:20},q:()=>nB('fih')||fuL('fish').length>0},{k:'pflanz',t:'Pflanze # Bäume',n:[4,8,12],r:{f:50,w:30},q:()=>S.t>150},
+ // m Gewicht je Landschaft [Flusstal, Seenland, Tiefer Wald, Weites Land, Großer See], z Gewicht je Jahreszeit [Sommer, Hochsommer, Herbst, Frühling]
+ {k:'brue',t:'Baue # Brückenfelder über das Wasser',n:[3,4,5],r:{f:60,g:30},m:[5,3,0,0,2],q:()=>S.typ!=null&&nB('lag')},
+ {k:'ernte',t:'Ernte # Nahrung auf den Äckern',n:[120,250,450],r:{w:60,g:20},m:[1,1,1,3,1],z:[1,1,4,1],q:()=>nG('f',1)>0},
+ {k:'zer',t:'Zerstöre # Gebäude des Gegners',n:[1,2,3],r:{w:60,g:80},s:3,y:'Deine Armee ist stark genug für einen Vorstoß',q:()=>nT()>=[10,14,16][S.p[0].age]&&!S.ai[1].on},
+ {k:'aus_w',t:'Verbaue # Holz',n:[250,400,600],r:{f:70,g:30},s:4,y:'Dein Holzlager quillt über',q:()=>S.p[0].w>[600,900,1300][S.p[0].age]},
+ // Eilaufträge: e Bedingung, nf Menge, v Fortschritt, b0 Ausgangswert
+ {k:'_f',t:'Fülle die Vorräte auf # Nahrung',r:{w:60,g:20},e:()=>S.p[0].f<60,y:'Die Nahrung geht zur Neige',nf:a=>200+120*a,v:()=>S.p[0].f},
+ {k:'_w',t:'Bringe den Holzvorrat auf #',r:{f:60,g:20},e:()=>S.p[0].w<40,y:'Das Holz wird knapp',nf:a=>200+100*a,v:()=>S.p[0].w},
+ {k:'_pl',t:'Schaffe Wohnraum für # Leute',r:{f:70,w:20},e:()=>cap(0)<70&&lU()>=cap(0)-1,y:'Dein Dorf ist voll, die Ausbildung steht still',nf:()=>cap(0)+6,v:()=>cap(0)},
+ {k:'_tr',t:'Halte # Soldaten bereit',r:{f:80,g:30},e:()=>{const A=S.ai[1];return!gated(1)&&!A.on&&A.at-S.t<150&&A.at-S.t>40&&nB('bar')&&nT()<sollT()},y:'Der Gegner rüstet zum Angriff',nf:()=>sollT(),v:()=>nT()},
+ {k:'_rep',t:'Setze # beschädigte Gebäude instand',r:{w:80},e:()=>!S.ai[1].on&&kapS()>=2,y:'Der Angriff hat Spuren hinterlassen',nf:()=>Math.min(3,kapS()),b0:()=>kapS(),v:j=>j.b-kapS()},
+ {k:'_un',t:'Gib # untätigen Dorfbewohnern Arbeit',r:{f:40,w:40},e:()=>ruhS()>=4,y:'Mehrere Leute stehen herum',nf:()=>ruhS(),b0:()=>ruhS(),v:j=>j.b-ruhS()},
+ {k:'_h',t:'Bringe die Stimmung auf # %',r:{f:60,w:40},e:()=>S.p[0].h<45,y:'Das Volk murrt. Senke die Steuern oder baue einen Brunnen',nf:()=>55,v:()=>S.p[0].h},
+ {k:'_bl',t:'Zerstöre die gegnerische Blide',r:{w:120,g:150},e:()=>S.b.some(b=>b.o===1&&b.k==='bli'&&b.pr>=1),y:'Ihre Feuersteine erreichen jedes Haus in deinem Dorf',nf:()=>1,v:()=>S.b.some(b=>b.o===1&&b.k==='bli')?0:1}];
+const lU=()=>units(0).filter(u=>!u.sol).length,kapS=()=>S.b.filter(b=>!b.o&&b.pr>=1&&!isW(b)&&b.k!=='far'&&b.hp<maxHp(b)*.8).length,ruhS=()=>S.u.filter(u=>!u.o&&u.k==='vil'&&u.a==='idle').length,sollT=()=>Math.max(4,waveSize(1)+2);
+const AM2={jagd:[[1,1,3,3,1]],hir:[[1,1,3,3,1]],has:[[1,1,1,3,1]],sau:[[1,1,4,1,1]],w:[[1,1,4,1,1]],fisch:[[2,5,1,1,5],[1,3,1,1]],pflanz:[[1,1,1,5,1],[1,1,1,4]],wal:[[1,1,1,3,1]],fund:[[1,2,3,1,3]],ort:[[2,2,2,2,3]],str:[[1,1,2,1,2]],tr_bow:[[2,2,1,2,2]]};
+for(const A of AU)if(AM2[A.k]){A.m=A.m||AM2[A.k][0];A.z=A.z||AM2[A.k][1]}
+const jV=j=>{const A=AU[j.i];return Math.max(0,Math.min(j.n,A.v?A.v(j):A.abs?A.abs():ct(A.k)-j.b))};
+const gew=A=>(A.m&&S.typ!=null?A.m[S.typ]:1)*(A.z&&S.typ!=null?A.z[S.jz||0]:1)*(A.s||1);
+function newJob(tausch){const a=S.p[0].age,L=AU.map((A,i)=>i).filter(i=>!AU[i].e&&gew(AU[i])>0&&!S.au.some(j=>j.i===i)&&i!==S.lj&&(!AU[i].q||AU[i].q())&&!(AU[i].k!=='jagd'&&S.au.some(j=>AU[j.i].k==='jagd')&&WI[AU[i].k]));if(!L.length)return;let i=0;
+  if(tausch||S.t>=200||S.au.length){let x=L.reduce((n,i)=>n+gew(AU[i]),0)*R();i=L.find(i=>(x-=gew(AU[i]))<=0)??L[L.length-1]}
+  const A=AU[i],g=gew(A)/(A.s||1);S.au.push({i,n:A.n[a],b:ct(A.k),a,y:A.y||(g>=3?A.m&&S.typ!=null&&A.m[S.typ]>=3?'Passt zur Landschaft: '+KT[S.typ]:'Passt zur Jahreszeit':'')})}
+// Eilauftrag: höchstens einer zugleich, jede Art frühestens alle fünf Minuten
+let eilT=-99;
+function eil(){if(S.t<150||S.au.some(j=>j.x))return;S.jc=S.jc||{};if(S.t<(S.je||0))return;for(let i=0;i<AU.length;i++){const A=AU[i];if(!A.e||S.t<(S.jc[A.k]||0)||!A.e())continue;const a=S.p[0].age,j={i,n:Math.round(A.nf(a)),b:A.b0?A.b0():0,a,x:1,y:A.y,bis:S.t+300};if(jV(j)>=j.n)continue;S.jc[A.k]=S.t+300;S.au.unshift(j);say(j.y);klang('befehl');eilT=S.t;return}}
 function jobs(){S.au=S.au||[];
-  for(const j of S.au.slice())if(jV(j)>=j.n){S.au=S.au.filter(x=>x!==j);S.lj=j.i;S.jt=S.t+15;inc('jobs');const G=AU[j.i],q=['f','w','g'].filter(k=>G.r[k]);q.forEach(k=>S.p[0][k]+=Math.round(G.r[k]*(1+j.a*.6)));say('Aufgabe erledigt: '+q.map(k=>'+'+Math.round(G.r[k]*(1+j.a*.6))+' '+NAME[k]).join(', '));beep(590,880,.2,'triangle')}
-  if(S.au.length<(S.gi<4&&S.t<300?1:3)&&S.t>(S.jt||0)){newJob();S.jt=S.t+4}}
+  for(const j of S.au.slice()){if(j.x&&S.t>j.bis){S.au=S.au.filter(x=>x!==j);S.je=S.t+30;continue}
+    if(jV(j)>=j.n){S.au=S.au.filter(x=>x!==j);if(j.x)S.je=S.t+45;else{S.lj=j.i;S.jt=S.t+15}inc('jobs');const G=AU[j.i],q=['f','w','g'].filter(k=>G.r[k]);q.forEach(k=>S.p[0][k]+=Math.round(G.r[k]*(1+j.a*.6)));say((j.x?'Eilauftrag':'Aufgabe')+' erledigt: '+q.map(k=>'+'+Math.round(G.r[k]*(1+j.a*.6))+' '+NAME[k]).join(', '));klang('aufgabe')}}
+  if(S.au.filter(j=>!j.x).length<(S.gi<4&&S.t<300?1:3)&&S.t>(S.jt||0)){newJob();S.jt=S.t+4}eil();land()}
+// ---- Große Aufgabe der Landschaft: drei Schritte, am Ende ein Feldherr-Punkt ----
+const nahW=(b,m)=>{const x=cx(b),y=cy(b);for(let j=-m;j<=m;j++)for(let i=-m;i<=m;i++)if(inn(x+i,y+j)&&S.ter[I(x+i,y+j)]&&i*i+j*j<=m*m)return true;return false},nOrt=()=>S.n.filter(n=>n.o===0).length;
+const LA=[
+ {n:'Herr des Flusses',L:[['Schlage eine Brücke mit 3 Feldern','Straße wählen und die Linie über das Wasser ziehen.',()=>[ct('brue'),3],{f:60,w:60}],['2 Wachtürme am Fluss','Höchstens vier Felder vom Wasser entfernt. Wer herüber will, läuft in ihren Beschuss.',()=>[blds(0,'tow').filter(b=>b.pr>=1&&nahW(b,4)).length,2],{w:80,g:40}],['2 Schlüsselorte zugleich halten','Lass bei jedem Ort ein paar Truppen stehen.',()=>[nOrt(),2],{f:120,g:120}]]},
+ {n:'Volk der Fischer',L:[['1 Fischerhütte am See','Am besten neben einen Schwarm.',()=>[nB('fih'),1],{f:50,w:40}],['200 Nahrung aus dem Wasser holen','Zwei Fischer je Schwarm reichen.',()=>[ct('fisch'),200],{w:80,g:40}],['2 Fischerhütten und die Fischernetze','Die Forschung findest du im Zweig „Stadt“.',()=>[Math.min(2,nB('fih'))+(has(0,'netz')?1:0),3],{f:100,g:120}]]},
+ {n:'Hüter des Waldes',L:[['5 Tiere erlegen','Im tiefen Wald steht viel Wild. Vorsicht bei Wildschweinen.',()=>[ct('jagd'),5],{w:60,f:40}],['800 Holz schlagen','Lager direkt an den Waldrand setzen.',()=>[ct('w'),800],{f:80,g:40}],['15 Bäume pflanzen','Holzfäller pflanzen von selbst nach. Schneller geht es mit einem Hain.',()=>[ct('pflanz'),15],{f:100,g:120}]]},
+ {n:'Wächter der Ebene',L:[['4 Äcker bestellen','Holz ist hier knapp, Platz hast du genug.',()=>[nB('far'),4],{w:80}],['2 Haine pflanzen, 18 Bäume','So wächst dir ein eigener Wald neben dem Lager.',()=>[ct('pflanz'),18],{f:80,g:40}],['3 Wachtürme und 12 Mauerstücke','Die Ebene bietet keine Deckung, baue sie selbst.',()=>[Math.min(3,nB('tow'))+Math.min(12,nB('wal')),15],{f:100,g:120}]]},
+ {n:'Rund um den See',L:[['45 % der Karte erkunden','Ein Späher läuft von selbst um den See.',()=>[Math.floor(S.exp.reduce((n,x)=>n+x,0)/N/N*100),45],{f:60,w:40}],['200 Nahrung aus dem See holen','Eine Fischerhütte am Ufer hilft.',()=>[ct('fisch'),200],{w:80,g:40}],['2 Schlüsselorte zugleich halten','Auf beiden Seiten des Sees liegen welche.',()=>[nOrt(),2],{f:120,g:120}]]}];
+function land(){const K=LA[S.typ];if(!K||S.la>=3)return;S.la=S.la||0;const q=K.L[S.la],v=q[2]();if(v[0]<v[1])return;S.la++;for(const k in q[3])S.p[0][k]+=q[3][k];const T=['f','w','g'].filter(k=>q[3][k]).map(k=>'+'+q[3][k]+' '+NAME[k]).join(', ');if(S.la<3){say(`${K.n}, Schritt ${S.la} von 3 geschafft: ${T}`);klang('ziel')}else{S.fh.p++;say(`${K.n} vollendet: ${T} und ein Feldherr-Punkt`);klang('erobert')}}
+function landHtml(){const K=LA[S.typ];if(!K)return'';const a=S.la||0;return`<h2>${K.n}</h2><p>Die große Aufgabe dieser Karte: ${KT[S.typ]}. Nach dem dritten Schritt bekommst du zusätzlich einen Feldherr-Punkt.</p><div class="zl">`+K.L.map((q,i)=>{const v=q[2](),dn=i<a,cur=i===a;return`<div class="${dn?'zd':cur?'zc':''}"><b>${q[0]}</b><span>${dn?'Geschafft':cur&&v[1]>1?Math.min(v[0]|0,v[1])+' von '+v[1]:''}</span>${dn?'':`<p>${q[1]} Belohnung: ${['f','w','g'].filter(k=>q[3][k]).map(k=>`<span class="${k}">${q[3][k]} ${NAME[k]}</span>`).join(', ')}</p>`}</div>`}).join('')+'</div>'}
 const jobTxt=j=>AU[j.i].t.replace('#',j.n);
-function jobHtml(){return`<h2>Aufgaben</h2><p>Kleine Nebenaufträge für zusätzliche Rohstoffe. Ist einer erledigt, kommt bald ein neuer.${ct('jobs')?` Erledigt: ${ct('jobs')}.`:''}</p><div class="zl">`+(S.au||[]).map((j,i)=>{const v=jV(j),q=['f','w','g'].filter(k=>AU[j.i].r[k]);
-  return`<div class="ja"><b>${jobTxt(j)}</b><span>${Math.floor(v)} von ${j.n}</span><div class="mt"><i style="width:${v/j.n*100}%;background:#9cc46c"></i></div><p>Belohnung: ${q.map(k=>`<span class="${k}">${Math.round(AU[j.i].r[k]*(1+j.a*.6))} ${NAME[k]}</span>`).join(', ')}</p><button data-x="au:${i}">Tauschen</button></div>`}).join('')+'</div>'}
+function jobHtml(){return landHtml()+`<h2>Aufgaben</h2><p>Kleine Nebenaufträge für zusätzliche Rohstoffe, passend zu Karte und Lage. Ist einer erledigt, kommt bald ein neuer.${ct('jobs')?` Erledigt: ${ct('jobs')}.`:''}</p><div class="zl">`+(S.au||[]).map((j,i)=>{const v=jV(j),q=['f','w','g'].filter(k=>AU[j.i].r[k]);
+  return`<div class="ja${j.x?' ei':''}"><b>${jobTxt(j)}</b><span>${Math.floor(v)} von ${j.n}</span><div class="mt"><i style="width:${v/j.n*100}%;background:#9cc46c"></i></div><p>${j.x?`<b>Eilauftrag, noch ${mmss(Math.max(0,j.bis-S.t))}</b><br>`:''}${j.y?j.y+'. ':''}Belohnung: ${q.map(k=>`<span class="${k}">${Math.round(AU[j.i].r[k]*(1+j.a*.6))} ${NAME[k]}</span>`).join(', ')}</p><button data-x="au:${i}">${j.x?'Ablehnen':'Tauschen'}</button></div>`}).join('')+'</div>'}
 function goals(still){
   while(S.gi<GO.length-1){const G=GO[S.gi],dn=S.gd&&S.gd[S.gi],q=dn?[1,1]:G.c();if(q[0]<q[1])break;S.gi++;
     if(!dn&&!still&&!demo){const L=['f','w','g'].filter(k=>G.r[k]);L.forEach(k=>S.p[0][k]+=G.r[k]);say('Geschafft: '+G.n+(L.length?'. Du bekommst '+L.map(k=>G.r[k]+' '+NAME[k]).join(' und '):''));beep(660,880,.18,'triangle')}}
   S.ready=S.ready||(GO[S.gi].g>1?1:0);if(still)return;jobs();
-  const G=GO[S.gi],q=G.c(),t=`Ziel ${S.gi+1} von ${GO.length}: ${G.n}${q[1]>1?` (${Math.min(q[0],q[1])}/${q[1]})`:''}`;if($('goal').textContent!==t)$('goal').textContent=t;
+  const G=GO[S.gi],q=G.c(),t=`Ziel ${S.gi+1} von ${GO.length}: ${G.n}${q[1]>1?` (${Math.min(q[0],q[1])}/${q[1]})`:''}`;const E1=S.au.find(j=>j.x),t1=E1&&S.t-eilT<15?`Eilauftrag: ${jobTxt(E1)}`:t;if($('goal').textContent!==t1)$('goal').textContent=t1;$('goal').classList.toggle('ei',t1!==t);
   const A=S.ai[1],d=A.at-S.t;let w='';if(A.on)w='Angriff läuft';else if(!gated(1)&&d<120)w=`Nächster Angriff in ${mmss(Math.max(0,d))}, etwa ${Math.max(2,Math.min(waveSize(1),S.u.filter(u=>u.o&&u.k!=='vil').length))} Gegner`;
   if($('wave').textContent!==w)$('wave').textContent=w;$('wave').hidden=!w;
   if(!A.on&&!gated(1)&&d<60&&A.w1!==A.n){A.w1=A.n;say('Späher melden einen Angriff in einer Minute');beep(262,262,.5,'triangle')}}
@@ -1830,7 +1865,7 @@ function sheet(){
 }
 $('sb').addEventListener('click',ev=>{const b=ev.target.closest('[data-x]');if(!b)return;const[a,k]=b.dataset.x.split(':'),p=S.p[0];
   if(a==='go')return showGoal(k);
-  if(a==='au'){const j=S.au[+k];if(j){S.lj=j.i;S.au.splice(+k,1);newJob(1);beep(330,300,.08)}}
+  if(a==='au'){const j=S.au[+k];if(j){S.au.splice(+k,1);if(j.x)S.je=S.t+60;else{S.lj=j.i;newJob(1)}beep(330,300,.08)}}
   if(a==='bk'&&S.fh.p>=FB[k].p&&!S.fh[k]){S.fh.p-=FB[k].p;S.fh[k]=1;klang('punkt')}
   if(a==='be'){closeSheet();if(k!=='bli'&&FB[k].jetzt)befehl(k);else ziel=k;ui();return}
   if(a==='tab'){tab=k;$('sb').scrollTop=0}
@@ -1869,7 +1904,7 @@ function helpHtml(){
   +S1('Einheiten verbessern',`<p>Jede Einheit hat drei Stufen und bekommt mit jeder neue Ausrüstung. Wähle eine oder mehrere aus, dann steht die nächste Stufe vorn in der Leiste. Doppelt tippen wählt alle gleichen im Bild. Die Einheit arbeitet oder kämpft währenddessen weiter.</p><p>Stufe 1 geht sofort, Stufe 2 ab der Stadtzeit, Stufe 3 ab der Burgzeit. Forschungen gelten zusätzlich für alle. Neue Leute beginnen ohne Stufe, und wer fällt, ist mit seiner Stufe verloren.</p>`+Object.keys(UP).map(k=>`<h3>${UN[k].n}</h3><p>Je Stufe: ${UP[k].d}.</p>`+UP[k].n.map((n,i)=>IT(k+'@'+(i+1),0,n,cost(UP[k].k[i]))).join('')).join(''))
   +S1('Schreinerei und Erweiterungen',`<p>Mit einer Schreinerei kannst du größere Gebäude errichten: Mühle, Markt, Kapelle und in der Burgzeit den Bergfried. Auch Rammböcke brauchen sie.</p><p>Außerdem erweitert der Schreiner bestehende Gebäude. Tippe das Gebäude an und wähle die Erweiterung. Du brauchst dafür keinen Dorfbewohner. Danach steht dort ein sichtbar größeres Gebäude. Mauern lassen sich nicht erweitern, sie wachsen mit dem Zeitalter.</p>`+Object.keys(EX).map(k=>IT('e_'+k,k==='kap'?1:k==='brg'?2:0,`${BU[k].n}: ${EX[k].n}`,`${EX[k].d}.<br>${cost(EX[k])}`)).join(''))
   +S1('Straßen, Brücken und Karren',IT('str',1,'Straße','Dorfbewohner wählen, „Straße“ antippen und mit einem Finger vom Lager zur Burg ziehen. Die Linie weicht Bäumen und Häusern selbst aus')+IT('fuh',0,'Fuhrhof','Zwei Ochsenkarren pendeln zwischen Lagern, Markt, Mühle und Burg. Je weiter der Weg, desto größer die Ladung')+IT('bru',0,'Brunnen','Gut für die Stimmung und für beschädigte Gebäude in der Nähe')+`<p style="margin-top:12px">Auf Straßen sind alle 35 % schneller, mit Pflasterstraßen 60 %. Das gilt auch für Gegner, die in dein Dorf eindringen.</p><p>Quert die Linie Wasser, bauen deine Leute eine Brücke. In neuen Spielen teilt ein Fluss mit zwei Furten die Karte. Eine Brücke in der Mitte ist der kürzeste Weg zum Gegner, und zwar in beide Richtungen.</p><p>Nach dem Bau kehren die Dorfbewohner an ihre alte Arbeit zurück. Unterbrochene Baustellen erkennst du an den Pflöcken: Dorfbewohner wählen und darauf tippen. Zum Entfernen ziehst du über eine vorhandene Straße und wählst „Straße entfernen“.</p>`)
-  +S1('Ziele und Aufgaben',`<p>Die ${GO.length} Ziele führen dich der Reihe nach vom ersten Beerenstrauch bis zum Sieg. Daneben laufen bis zu drei Aufgaben, zum Beispiel Tiere erlegen, Holz sammeln, Gebäude erweitern oder Verwundete heilen. Beides bringt Rohstoffe, in späteren Zeitaltern mehr.</p><p>Tippe im Spiel oben auf das Ziel, um alles zu sehen. Passt dir eine Aufgabe nicht, tauschst du sie dort kostenlos gegen eine andere.</p>`)
+  +S1('Ziele und Aufgaben',`<p>Die ${GO.length} Ziele führen dich der Reihe nach vom ersten Beerenstrauch bis zum Sieg. Daneben laufen bis zu drei Aufgaben, die zur Landschaft, zur Jahreszeit und zu deinem Dorf passen. Beides bringt Rohstoffe, in späteren Zeitaltern mehr.</p><p>Tippe im Spiel oben auf das Ziel, um alles zu sehen. Passt dir eine Aufgabe nicht, tauschst du sie dort kostenlos gegen eine andere.</p><p>Jede Landschaft hat außerdem eine große Aufgabe mit drei Schritten: ${LA.map(k=>k.n).join(', ')}. Am Ende bekommst du einen Feldherr-Punkt.</p><p>Wird es eng, kommt ein Eilauftrag: wenn Nahrung oder Holz knapp sind, Wohnraum fehlt, ein Angriff bevorsteht, Gebäude beschädigt sind oder Leute herumstehen. Er gilt fünf Minuten. Verpasst du ihn, hat das keine Folgen.</p>`)
   +S1('Zeitalter',`<p>Den Aufstieg startest du in der Burg. Er macht alle Leute fleißiger und stärker und baut Häuser, Türme und Mauern sichtbar aus.</p>`+R2([['Dorfzeit','Start. Holz und Stroh, Speerträger, Holzturm, Palisade'],['Stadtzeit',`${cost(AGECOST[1])}. Bogenschützen, Kapelle mit Heilern, Steinturm, Steinmauer`],['Burgzeit',`${cost(AGECOST[2])}. Reiter, Rammböcke, Bergfried, Steinburg, Burgturm`]]))
   +S1('Forschung',`<p>Du brauchst ein Gelehrtenhaus. Dann öffnet „Forschen“ den Baum mit ${Object.keys(TE).length} Forschungen in vier Zweigen. Das Spiel hält an, solange du dort bist. Antippen startet, bis zu drei warten in der Schlange, nochmal antippen bricht ab und erstattet die Kosten. Ein zweites Gelehrtenhaus forscht um die Hälfte schneller. Helle Umrandung heißt: sofort bezahlbar.</p>`+Object.keys(br).map(b=>`<h3>${br[b][0]}</h3><p>${br[b][1]}.</p>`+Object.values(TE).filter(t=>t.b===b).map(t=>`<div class="hr"><b>${t.n}</b><span>${t.d}.<br>${cost(t)}. ${AGES[t.a]}${t.v?', nach '+TE[t.v].n:''}</span></div>`).join('')).join(''))
   +S1('Schlüsselorte und Kisten',Object.keys(NE).map(k=>IT(k,0,NE[k].n,NE[k].d)).join('')+IT('kiste',0,'Schatzkiste','Taucht ab und zu auf der Karte auf. Wer von deinen Leuten sie berührt, bekommt Rohstoffe, Heilung, Erfahrung oder einen Reiter. Der Späher holt sie von selbst')+`<p style="margin-top:12px">Jeder Ort liegt zweimal auf der Karte. Stehen nur deine Kämpfer daneben, füllt sich der Balken und der Ort gehört dir. Mehr Kämpfer sind schneller. Auch der Gegner schickt kleine Trupps, lass also eine Wache da.</p>`)
@@ -2002,7 +2037,7 @@ function frame(t){if(api.noLoop&&t!==-1)return requestAnimationFrame(frame);if(t
   // Läuft es dauerhaft unter etwa 28 Bildern, wird die Auflösung stufenweise gesenkt
   if(dt>0&&dt<.1&&!document.hidden&&(run&&!hold||film||demo)){avT+=dt;avN++;if(avN>=45){const m=avT/avN;avT=avN=0;if(warm>0)warm--;else if(m>.0235){if(++slow>1){slow=0;lower()}}else slow=0}}else{avT=avN=0}
   requestAnimationFrame(frame)}
-const api=window.bergfried={mkU,mkB,moveTo,nt:0,ring(){this.nt=1;for(let i=33;i<=46;i++)for(const[x,y]of[[i,33],[i,46],[33,i],[46,i]]){const e=get(occ[I(x,y)]);if(e&&e.c==='r'){mark(e,0);id2.delete(e.id);S.r=S.r.filter(q=>q!==e)}S.ter[I(x,y)]=0;if(fits('wal',x,y))mkB(x===39&&y===46?'tor':'wal',0,x,y,true)}this.nt=blds(0,'tor').length},get S(){return S},step,units,blds,cap,ai,auto:false,stop(){run=false},get sel(){return sel},look,toS,get place(){return place},play,AU,EX,ct,jobs,FL,flock,hitA,get film(){return film},get vis(){return vis},TE,GO,waveSize,gated,factors,income,get hold(){return hold},get cam(){return cam},icon,BA,B,B3:()=>R3,draw,frame,kam,toW,pick,filmStep,set now(v){now=v},get now(){return now},get QL(){return QL},set QL(v){QL=v},set maxD(v){maxD=v;resize()},noLoop:false,setCam(o){Object.assign(cam,o)},endFilm:()=>filmEnd(),paint,clamp,command,tausch,befehl,feuern,ruhm,fhX,orteN,flaeche,get ziel(){return ziel},get phase(){return phFest},set phase(v){phFest=v;sky()},treten,wolke,save,Ton,blk:(x,y)=>blocked(x,y),fische,pflanzen,fits,ufer,spot,klang,newGame,HM,KT,KZ,rLine,rSet,road,pose,karren};
+const api=window.bergfried={mkU,mkB,moveTo,nt:0,ring(){this.nt=1;for(let i=33;i<=46;i++)for(const[x,y]of[[i,33],[i,46],[33,i],[46,i]]){const e=get(occ[I(x,y)]);if(e&&e.c==='r'){mark(e,0);id2.delete(e.id);S.r=S.r.filter(q=>q!==e)}S.ter[I(x,y)]=0;if(fits('wal',x,y))mkB(x===39&&y===46?'tor':'wal',0,x,y,true)}this.nt=blds(0,'tor').length},get S(){return S},step,units,blds,cap,ai,auto:false,stop(){run=false},get sel(){return sel},look,toS,get place(){return place},play,AU,EX,ct,jobs,FL,flock,hitA,get film(){return film},get vis(){return vis},TE,GO,waveSize,gated,factors,income,get hold(){return hold},get cam(){return cam},icon,BA,B,B3:()=>R3,draw,frame,kam,toW,pick,filmStep,set now(v){now=v},get now(){return now},get QL(){return QL},set QL(v){QL=v},set maxD(v){maxD=v;resize()},noLoop:false,setCam(o){Object.assign(cam,o)},endFilm:()=>filmEnd(),paint,clamp,command,tausch,befehl,feuern,ruhm,fhX,orteN,flaeche,get ziel(){return ziel},get phase(){return phFest},set phase(v){phFest=v;sky()},treten,wolke,save,Ton,blk:(x,y)=>blocked(x,y),fische,pflanzen,fits,ufer,spot,klang,newGame,HM,KT,KZ,AU,LA,jobs,newJob,eil,land,goalHtml,jV,gew,ct,rLine,rSet,road,pose,karren};
 const hot=window.claude&&window.claude.hot;let booted=false,late=null;
 function resume(d){S=d.S;cam=camOK(d.cam);demo=false;rebuild();fogNew=true;fog();menu('Pause','Das Spiel wurde aktualisiert. Dein Stand ist noch da.')}
 // Der Zwischenstand der Umgebung kommt, wann er will: Das Spiel startet immer sofort
