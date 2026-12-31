@@ -123,7 +123,7 @@ canvas{display:block}
     <div id="konf" hidden><p>Es gibt zwei Spielstände. Mit welchem willst du weiterspielen? Der andere wird überschrieben.</p><button id="kh"></button><button id="kw"></button></div>
     <div id="lvl"><button data-l="0">Leicht</button><button data-l="1">Mittel</button><button data-l="2">Schwer</button></div>
     <div id="geg"><button data-g="1">1 Gegner</button><button data-g="2">2 Gegner</button><button data-g="3">3 Gegner</button></div>
-    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 33 vom 31.12.2026</p><p id="wo"></p></div>
+    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 34 vom 31.12.2026</p><p id="wo"></p></div>
 </section>
 <script>/**
  * @license
@@ -136,7 +136,7 @@ canvas{display:block}
 {
 const PH=matchMedia('(pointer:coarse)').matches; // Handy oder Tablet: gröberer Boden, kleinere Schattenkarte
 // Fehler sichtbar machen statt stehen zu bleiben
-const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 33)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
+const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 34)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
 let N=52;
 const $=i=>document.getElementById(i),TAU=Math.PI*2,R=Math.random;
 const cv=$('map'),mc=$('mini').getContext('2d');
@@ -161,7 +161,7 @@ const BU={
  far:{n:'Acker',s:2,hp:90,w:50,t:6,h:4,age:0,d:'Nahrung ohne Ende, ein Bauer je Acker'},
  lag:{n:'Lager',s:2,hp:260,w:60,t:10,h:44,age:0,d:'Kurze Wege für Holz und Gold'},
  fih:{n:'Fischerhütte',s:2,hp:260,w:70,t:12,h:46,age:0,d:'Muss am Ufer stehen. Fischer im Umkreis von 7 Feldern fangen 40 % mehr und liefern hier ab'},
- set:{n:'Hain pflanzen',s:3,hp:1,w:30,t:1,h:4,age:0,d:'Neun Setzlinge. Nach etwa zwei Minuten sind es ausgewachsene Bäume'},
+ set:{n:'Hain pflanzen',s:3,hp:1,w:30,t:1,h:4,age:0,d:'Neun Setzlinge. Nach etwa dreieinhalb Minuten sind es ausgewachsene Bäume'},
  bar:{n:'Kaserne',s:3,hp:700,w:130,t:22,h:60,age:0,d:'Bildet Truppen aus'},
  tow:{n:'Wachturm',s:1,hp:340,w:110,t:16,h:84,age:0,d:'Schießt von selbst auf Angreifer und wird mit jedem Zeitalter stärker'},
  wal:{n:'Mauer',s:1,hp:260,w:6,t:4,h:26,age:0,d:'Hält Gegner auf. Ab der Stadtzeit aus Stein und doppelt so zäh'},
@@ -512,7 +512,7 @@ const dropFor=u=>S.b.filter(b=>b.o===u.o&&b.pr>=1&&(b.k==='th'||b.k==='lag'||(b.
 // Von selbst verfolgen: 8 Felder um den Posten, rund ums eigene Dorf 16
 const eigen=T=>S.b.some(b=>!b.o&&b.pr>=1&&!isW(b)&&D(b,T)<9),nah=(u,T,p,m=0)=>Math.hypot(cx(T)-p[0],cy(T)-p[1])<=(T.c==='b'?size(T)/2:0)-m+(u.au===0?Math.max(u.li||14,eigen(T)?16:0):eigen(T)?16:u.k==='sle'?11:8);
 function heim(u){const p=u.po;moveTo(u,p[0],p[1]);u.po=p;u.zr=1;u.sc=.6}
-function order(u,a,t,o={}){u.kp=null;u.pf=null;u.fi=t&&t.k==='fish'&&a==='gat'?1:0;u.zr=0;u.au=0;if(o.am||a!=='att'&&a!=='mv'&&a!=='heil')u.po=null;u.hunt=a==='jag'?1:0;if(a==='jag'&&u.ct!=='f'){u.ca=0;u.ct='f'}u.a=a;u.tg=t?t.id:0;u.path=[];u.rp=0;u.fl=0;u.am=o.am||null;u.home=null;if(a==='gat'){u.rs=t.id;const k=t.c==='b'?'f':RE[t.k].k;if(u.ct!==k){u.ca=0;u.ct=k}if(t.k==='far'&&taken(t,u)){const f=farmFor(u,20);if(f)u.rs=u.tg=f.id;else u.a='idle'}}else u.rs=0}
+function order(u,a,t,o={}){u.kp=null;if(u.pl&&u.pl.length&&u.pw===2)S.fl.push(...u.pl);u.pl=null;u.wart=0;u.fi=t&&t.k==='fish'&&a==='gat'?1:0;u.zr=0;u.au=0;if(o.am||a!=='att'&&a!=='mv'&&a!=='heil')u.po=null;u.hunt=a==='jag'?1:0;if(a==='jag'&&u.ct!=='f'){u.ca=0;u.ct='f'}u.a=a;u.tg=t?t.id:0;u.path=[];u.rp=0;u.fl=0;u.am=o.am||null;u.home=null;if(a==='gat'){u.rs=t.id;const k=t.c==='b'?'f':RE[t.k].k;if(u.ct!==k){u.ca=0;u.ct=k}if(t.k==='far'&&taken(t,u)){const f=farmFor(u,20);if(f)u.rs=u.tg=f.id;else u.a='idle'}}else u.rs=0}
 function moveTo(u,x,y,am){order(u,'mv',null,{am:am?[x,y]:null});const q=path(u.x,u.y,{x:x|0,y:y|0,s:1},0,u.o,brk(u),u.k==='vil');u.path=q.p;if(q.ok&&u.path.length)u.path[u.path.length-1]=[x,y]}
 // Ist die Umgebung leer: nächstes Vorkommen in Sicht, bevorzugt nah an einer Ablage und fern von Gegnern
 let goT=-99;
@@ -525,23 +525,43 @@ function nextField(u,k){
   return b}
 // Setzlinge: Liste von Feldern abarbeiten, danach wieder Holz holen
 const setzOk=(x,y)=>inn(x,y)&&!S.ter[I(x,y)]&&!S.rd[I(x,y)]&&!occ[I(x,y)]&&!S.rq.some(q=>q.x===x&&q.y===y);
-function pflanzen(u,L,weiter){const ca=u.ca,ct=u.ct;order(u,'pfl',null);u.ca=ca;u.ct=ct;u.pl=L;u.pt=0;u.pw=weiter?1:0}
-function tickPf(u,dt){const q=u.pl&&u.pl[0];if(!q||u.fl>4){if(q&&u.fl>4){u.pl.shift();u.fl=0;if(u.pl.length)return}const w=u.pw;u.pl=null;if(w||u.ct==='w')return nextJob(u,'w',u.x,u.y);u.a='idle';return}
+function pflanzen(u,L,weiter){const ca=u.ca,ct=u.ct;order(u,'pfl',null);u.ca=ca;u.ct=ct;u.pl=L;u.pt=0;u.pw=weiter||0}
+// Kommt man von hier noch ins Freie, wenn Feld q zuwächst? Sonst bleibt q eine Lichtung
+function offen(x,y,q){if(blocked(x+.5,y+.5,0))return false;const G=new Set([I(x,y),I(q[0],q[1])]),Q=[[x,y]];for(let n=0;n<Q.length;n++){if(Q.length>45)return true;for(const[i,j]of[[0,1],[1,0],[-1,0],[0,-1]]){const X=Q[n][0]+i,Y=Q[n][1]+j;if(!inn(X,Y)||G.has(I(X,Y))||blocked(X+.5,Y+.5,0))continue;G.add(I(X,Y));Q.push([X,Y])}}return false}
+function tickPf(u,dt){const q=u.pl&&u.pl[0];if(!q||u.fl>4){if(q&&u.fl>4){if(u.pw===2)S.fl=S.fl.filter(f=>f!==q);u.pl.shift();u.fl=0;if(u.pl.length)return}const w=u.pw;u.pl=null;if(w||u.ct==='w')return nextJob(u,'w',u.x,u.y);u.a='idle';return}
   if(!setzOk(q[0],q[1])){u.pl.shift();u.pt=0;return}
   if(near(u,{c:'b',k:'str',x:q[0],y:q[1]},.86,dt)){face(u,q[0]+.5,q[1]+.5);
-    if((u.x|0)===q[0]&&(u.y|0)===q[1]){for(const[i,j]of[[0,1],[1,0],[-1,0],[0,-1]])if(!blocked(u.x+i,u.y+j,u.o)){u.x+=i*dt*1.5;u.y+=j*dt*1.5;break}return}
-    u.wk=1;u.pt+=dt;if(u.pt>=2.2&&!S.u.some(v=>(v.x|0)===q[0]&&(v.y|0)===q[1])){u.pt=0;u.pl.shift();add({c:'r',k:'tree',x:q[0],y:q[1],n:RE.tree.a,v:R()*3|0,j:.02});if(!u.o)inc('pflanz')}}}
+    u.wk=1;u.pt+=dt;if(u.pt>=2.2){
+      const W=S.u.filter(v=>(v.x|0)===q[0]&&(v.y|0)===q[1]),weg=()=>{u.pt=0;u.pl.shift()};
+      if(W.some(v=>v.o||v.k!=='vil')){if(u.pt>6){weg();if(u.pw===2)S.fl.push(q)}return}
+      const F=[[0,1],[1,0],[-1,0],[0,-1]].map(e=>[q[0]+e[0],q[1]+e[1],...e]).filter(e=>offen(e[0],e[1],q));
+      if(W.length?!F.length:!offen(u.x|0,u.y|0,q))return weg();
+      for(const v of W){const e=F.sort((a,b)=>Math.hypot(a[0]+.5-v.x,a[1]+.5-v.y)-Math.hypot(b[0]+.5-v.x,b[1]+.5-v.y))[0];if(e[2])v.x=q[0]+.5+e[2]*.62;else v.y=q[1]+.5+e[3]*.62;v.path=[];v.rp=0}
+      u.pt=0;u.pl.shift();if(u.pw===2&&!has(0,'forst'))S.p[0].w=Math.max(0,S.p[0].w-4);add({c:'r',k:'tree',x:q[0],y:q[1],n:RE.tree.a,v:R()*3|0,j:.02});if(!u.o)inc('pflanz')}}}
 // Schwärme erholen sich, Setzlinge wachsen
-let wuT=0;function wuchs(dt){if((wuT+=dt)<.5)return;const d=wuT;wuT=0;const Q=[0,...GG()],nz=Q.some(o=>has(o,'netz'))?2:1,fo=Q.some(o=>has(o,'forst'))?2:1;for(const r of S.r)if(r.k==='fish')r.n=Math.min(RE.fish.a,r.n+d*.8*nz);else if(r.j<1){r.j=Math.min(1,r.j+d/130*fo);if(r.j>=1)delete r.j}}
+let wuT=0;function wuchs(dt){if((wuT+=dt)<.5)return;const d=wuT;wuT=0;const Q=[0,...GG()],nz=Q.some(o=>has(o,'netz'))?2:1,fo=Q.some(o=>has(o,'forst'))?2:1;for(const r of S.r)if(r.k==='fish')r.n=Math.min(RE.fish.a,r.n+d*.8*nz);else if(r.j<1){r.j=Math.min(1,r.j+d/210*fo);if(r.j>=1){delete r.j;if(!demo)for(const u of S.u)if(u.wart&&u.a==='idle'&&!u.o&&Math.hypot(u.x-r.x,u.y-r.y)<16&&!S.u.some(v=>v!==u&&v.tg===r.id)){order(u,'gat',r);break}}}}
 // Fische setzen: immer ein Feld neben begehbarem Ufer, spiegelgleich für beide Seiten
 function fische(max){const U=[];for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(S.ter[I(x,y)]&&!S.rd[I(x,y)]&&!occ[I(x,y)]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>!blocked(x+i,y+j)))U.push([x,y]);
   const F=[],hx=HC(0,0),hy=HC(0,1),d=q=>Math.hypot(q[0]+.5-hx,q[1]+.5-hy);U.sort(()=>R()-.5);const nah=U.filter(q=>d(q)<18).sort((a,b)=>d(a)-d(b));if(nah.length)U.unshift(nah[R()*Math.min(6,nah.length)|0]);
   for(const q of U){if(F.length>=max)break;const p=[N-1-q[0],N-1-q[1]];if(F.some(f=>Math.hypot(f[0]-q[0],f[1]-q[1])<5||Math.hypot(f[0]-p[0],f[1]-p[1])<5)||Math.hypot(q[0]-p[0],q[1]-p[1])<3)continue;for(const[x,y]of[q,p])if(S.ter[I(x,y)]&&!occ[I(x,y)]){F.push([x,y]);add({c:'r',k:'fish',x,y,n:RE.fish.a,v:0})}}S.fi=1;return F}
+// Waldstück: alles, was rund um den zuerst angegangenen Baum zusammenhängt, höchstens 3,6 Felder weit.
+// Steht dort noch ein Baum, wird er gefällt. Ist es leer, wird alles Gefällte neu gepflanzt
+let waT=-99;
+function waldstueck(u){const[X,Y]=u.wo,L=(S.fl||[]).filter(q=>setzOk(...q)),B1=S.r.filter(r=>r.k==='tree'&&reif(r)&&r.id!==u.bad&&Math.hypot(r.x-X,r.y-Y)<=3.61),Q=[[X,Y,null]],da=new Set,leer=[];
+  for(let n=0;n<Q.length;n++){const[a,b]=Q[n];for(const e of B1)if(!da.has(e)&&Math.hypot(e.x-a,e.y-b)<2.9){da.add(e);Q.push([e.x,e.y])}for(const q of L)if(!da.has(q)&&Math.hypot(q[0]-X,q[1]-Y)<=3.61&&Math.hypot(q[0]-a,q[1]-b)<2.9){da.add(q);leer.push(q);Q.push(q)}}
+  const T=[...da].filter(e=>e.c==='r').sort((a,b)=>Math.hypot(a.x+.5-u.x,a.y+.5-u.y)-Math.hypot(b.x+.5-u.x,b.y+.5-u.y))[0];
+  if(T){const ca=u.ca,wo=u.wo;order(u,'gat',T);u.ca=ca;u.wo=wo;return true}
+  if(!leer.length){u.wo=null;return false}
+  const c=has(0,'forst')?0:4,P=S.p[0],n=Math.min(6,leer.length,c?Math.floor(P.w/c):6);
+  if(!n){if(u.ca>0&&dropFor(u)){u.a='ret';u.rs=0;u.path=[];u.rp=0;return true}u.wo=null;return false}
+  // Zuerst die Felder weit weg vom Lager, damit sich niemand einpflanzt
+  const d=dropFor(u)||{c:'u',x:X,y:Y},K=leer.sort((a,b)=>Math.hypot(b[0]-cx(d),b[1]-cy(d))-Math.hypot(a[0]-cx(d),a[1]-cy(d)))[0],M=leer.sort((a,b)=>Math.hypot(a[0]-K[0],a[1]-K[1])-Math.hypot(b[0]-K[0],b[1]-K[1])).slice(0,n);
+  S.fl=S.fl.filter(q=>!M.includes(q));if(S.t-waT>25){waT=S.t;say('Waldstück abgeholzt. Deine Holzfäller pflanzen es neu')}const wo=u.wo;pflanzen(u,M,2);u.wo=wo;return true}
 function nextJob(u,k,x,y){
-  if(u.pf&&k==='w'){const q=u.pf;u.pf=null;const c=has(u.o,'forst')?0:4;if(S.np!==0&&S.p[u.o].w>=c&&setzOk(...q)&&Math.hypot(q[0]-u.x,q[1]-u.y)<14){S.p[u.o].w-=c;return pflanzen(u,[q],1)}}
+  if(k==='w'&&!u.o&&!demo&&u.wo&&S.np!==0&&waldstueck(u))return;
   if(u.hunt&&k==='f'&&u.ca<9){const m=S.r.find(r=>r.k==='meat'&&Math.hypot(r.x-x,r.y-y)<6),q=!m&&prey(u,18);if(q){const ca=u.ca;order(u,'jag',q);u.ca=ca;return}}
   const n=resNear(k,x,y,9,u.o,u.bad)||(k==='f'?farmFor(u,16):null)||(u.o===0?nextField(u,k):null);
-  if(n){const ca=u.ca;order(u,'gat',n);u.ca=ca}else if(u.ca>0){u.a='ret';u.rs=0}else u.a='idle';
+  if(n){const ca=u.ca;order(u,'gat',n);u.ca=ca}else if(u.ca>0){u.a='ret';u.rs=0}else{u.a='idle';if(k==='w'&&!u.o&&!demo)u.wart=1}
 }
 function hostile(u,r){if(u.k==='hei'||u.k==='spa'||u.k==='bmr')return null;let b=null,bd=r;for(const e of S.u)if(fe(u.o,e.o)&&e.hp>0){let d=gap(u,e);if(SG(u.k))continue;if(e.k==='vil')d+=1;if(d<bd){bd=d;b=e}}
   if(!b)for(const e of S.b)if(fe(u.o,e.o)&&!isW(e)&&(u.k!=='sle'||u.o||e.seen)){const d=gap(u,e)+(SG(u.k)?0:1)-(u.k==='sle'&&(e.k==='tow'||e.k==='brg')?6:0);if(d<bd){bd=d;b=e}}return b}
@@ -637,7 +657,7 @@ function tickU(u,dt){
     if(T.k==='far'&&taken(T,u)&&u.id>S.u.find(v=>v!==u&&v.rs===T.id).id){nextJob(u,'f',u.x,u.y);return}
     if(near(u,T,T.k==='far'?.02:T.k==='fish'?.72:.86,dt)){if(T.k==='fish'&&!(u.fo>1)){const Z=(u.id%3-1)*.62,a=T.x+.5-u.x,b=T.y+.5-u.y,l=Math.hypot(a,b)||1,m=Math.sign(Z)*dt*.9,X=u.x-b/l*m,Y=u.y+a/l*m;u.fo=(u.fo||0)+dt*.9/Math.max(.01,Math.abs(Z));if(Z&&!blocked(X,Y)&&gap({x:X,y:Y},T)<1.15){u.x=X;u.y=Y}else u.fo=2}
       if(T.k!=='far')face(u,cx(T),cy(T));u.wk=1;const O=u.o,m=(O&&!demo?LV[S.lvl].gm:1)*(1+.12*S.p[O].age)*[.65,.85,1,1.12][mood(O)]*(has(O,'zunft')?1.12:1)*(1+.12*(u.up||0))*(T.k==='far'?(has(O,'feld')?1.25:1)*(T.ex>=1?1.2:1)*(q=>q.length?q.some(b=>b.ex>=1)?1.4:1.25:1)(S.b.filter(b=>b.k==='mil'&&b.o===O&&b.pr>=1&&D(b,T)<6.5)):u.ct==='w'?(has(O,'axt')?1.2:1)*(S.b.some(b=>b.k==='sch'&&b.o===O&&b.ex>=1)?1.1:1):u.ct==='g'&&has(O,'berg')?1.25:T.k==='fish'?(has(O,'netz')?1.3:1)*(S.b.some(b=>b.k==='fih'&&b.o===O&&b.pr>=1&&D(b,T)<7.5)?1.4:1)*Math.min(1,.12+T.n/90):1);
-      const n=(T.k==='far'?RATE.far:RATE[u.ct])*m*dt;u.ca+=n;if(T.c==='r'){T.n=T.k==='fish'?Math.max(3,T.n-n):T.n-n;if(T.k==='tree'&&T.n<=0&&!u.o&&!demo)u.pf=[T.x,T.y]}
+      const n=(T.k==='far'?RATE.far:RATE[u.ct])*m*dt;u.ca+=n;if(T.c==='r'){T.n=T.k==='fish'?Math.max(3,T.n-n):T.n-n;if(T.k==='tree'&&!u.o&&!demo){if(!u.wo||Math.hypot(T.x-u.wo[0],T.y-u.wo[1])>3.61){const v=S.u.find(v=>v!==u&&!v.o&&v.wo&&v.ct==='w'&&Math.hypot(T.x-v.wo[0],T.y-v.wo[1])<=3.61);u.wo=v?[...v.wo]:[T.x,T.y]}if(T.n<=0&&!T.fg){T.fg=1;const L=S.fl=S.fl||[];L.push([T.x,T.y]);if(L.length>600)L.shift()}}}
       if(u.ca>=(has(u.o,'karr')?15:10)+2*(u.up||0)){u.a='ret';u.path=[];u.rp=0;u.fo=0}
     }
   }else if(u.a==='ret'){
@@ -2052,7 +2072,7 @@ $('act').addEventListener('click',ev=>{
   if(a==='can'&&e&&e.q[k]){const q=e.q[k];pay(0,q==='age'?AGECOST[S.p[0].age+1]:uCost(0,q),-1);e.q.splice(k,1);if(k==='0')e.qt=0}
   if(a==='sh')return openSheet(k);
   if(a==='rep'&&e){e.rep=e.rep?0:1;beep(260,330,.08,'square')}
-  if(a==='np'){S.np=S.np===0?1:0;klang('klick');say(S.np?'Holzfäller pflanzen gefällte Bäume nach, 4 Holz je Setzling':'Holzfäller pflanzen nicht mehr nach');sig='';ui()}if(a==='zl')ziel=k;if(a==='blz')say('Die Blide lädt noch');
+  if(a==='np'){S.np=S.np===0?1:0;klang('klick');say(S.np?'Holzfäller pflanzen abgeholzte Waldstücke neu, 4 Holz je Setzling':'Holzfäller pflanzen nicht mehr nach');sig='';ui()}if(a==='zl')ziel=k;if(a==='blz')say('Die Blide lädt noch');
   if(a==='vk'&&e&&e.c==='b'&&!e.o){if(vkId!==e.id||vkT<now){vkId=e.id;vkT=now+4}else{const V=vkV(e);for(const q in V)S.p[0][q]+=V[q];fx.push({x:cx(e),y:cy(e),t:1.5,b:size(e)*.7});mark(e,0);id2.delete(e.id);S.b=S.b.filter(b=>b!==e);sel=[];say(BU[e.k].n+' verkauft');beep(500,250,.2,'square')}}
   if(a==='del'&&e&&isW(e)){mark(e,0);id2.delete(e.id);S.b=S.b.filter(b=>b!==e);sel=[]}
   if(a==='bu'&&e){if(BU[k].max&&blds(0,k).length>=BU[k].max)say('Davon kannst du nur einen bauen');else if(!can(0,BU[k]))lack(BU[k]);else if(LN(k))place={k,x:0,y:0,s:null,L:[]};else{const w=toW(vw/2,(vh+50-160)/2),s=spot(k,w[0],w[1],0,12,0)||[w[0]|0,w[1]|0];place={k,x:s[0],y:s[1]}}}
@@ -2147,7 +2167,7 @@ function helpHtml(){
   +S1('Auf mehreren Geräten spielen','<p>In der App liegt dein Spielstand auf dem jeweiligen Gerät. Unter Einstellungen kannst du ihn mit „Spielstand mitnehmen“ als Code kopieren und auf einem anderen Gerät einsetzen.</p><p>Im Querformat liegen Karte, Auswahl und Knöpfe nebeneinander in der unteren Leiste, hochkant übereinander.</p>')
   +S1('Steuerung am Computer',R2([['Linksklick','Auswählen, beim Bauen direkt platzieren'],['Links ziehen','Rahmen um mehrere Einheiten'],['Rechtsklick','Befehl: laufen, sammeln, jagen, bauen, angreifen, Sammelpunkt'],['Rechts ziehen','Karte bewegen'],['Mausrad','Zoomen'],['Q und E','Ansicht drehen'],['W A S D oder Pfeiltasten','Karte bewegen'],['1, 2, 3','Gruppe wählen, zweimal springt hin. Mit Umschalt speicherst du die Auswahl als Gruppe'],['F, B, N','Forschen, Befehle, nächster Untätiger'],['G und T','Angriff, Spieltempo'],['Leertaste','Pause'],['Escape','Auswahl aufheben, Fenster schließen, sonst Pause']]))
   +S1('Knöpfe und Anzeigen',R2([['Leiste oben','Nahrung, Holz, Gold, Leute und verfügbare Plätze, Stimmung'],['Volk','Öffnet Stimmung und Steuern'],['1× / 2×','Spieltempo'],['II','Pause, speichert den Stand'],['Forschen','Öffnet den Forschungsbaum und zeigt den Fortschritt'],['Untätig','Springt zum nächsten Dorfbewohner ohne Arbeit'],['Armee','Wählt alle Truppen'],['Rahmen','Danach mit dem Finger einen Rahmen ziehen'],['Angriff','Danach das Ziel antippen: Die Truppe bekämpft unterwegs alles, was ihr begegnet'],['Fackeln und Laternen','Abends wird es dunkel, das ist reine Optik und ändert nichts an Sicht oder Kampf. Im Hauptmenü unter Einstellungen lässt sich das ausschalten'],['Goldener Balken','Diese Einheit legt gerade neue Ausrüstung an'],['Weißer Rahmen auf der Übersicht','Dein Bildausschnitt. Weiß sind deine Leute, die anderen Völker haben ihre Farbe, hellgelbe Punkte sind Handelszüge, Ocker ist Wild']]))
-  +S1('Rohstoffe und Jagd',`<p>Dorfbewohner tragen 10 Einheiten zur Burg oder zum nächsten Lager. Kurze Wege sind deshalb viel wert. Ist ein Vorkommen erschöpft, ziehen sie von selbst zum nächsten in Sicht weiter.</p>`+IT('berry',0,'Beeren','Schnelle Nahrung am Anfang, '+RE.berry.a+' je Strauch')+IT('far',0,'Acker','Endlose Nahrung, ein Bauer je Acker')+IT('fish',0,'Fische','Tippe mit Dorfbewohnern auf einen Schwarm am Ufer. Schwärme wachsen nach, zwei Fischer je Schwarm reichen. Mit einer Fischerhütte in der Nähe fangen sie 40 % mehr und haben kurze Wege')+IT('tree',0,'Bäume',RE.tree.a+' Holz je Baum. Holzfäller pflanzen jeden gefällten Baum für 4 Holz nach. Abschalten kannst du das, wenn ein Holzfäller ausgewählt ist. Setzlinge brauchen gut zwei Minuten')+IT('gold',0,'Goldadern',RE.gold.a+' Gold je Ader')+Object.keys(WI).map(k=>IT(k,0,WI[k].n,WI[k].f+' Nahrung. '+WI[k].d)).join('')+`<p style="margin-top:12px">Zur Jagd wählst du Dorfbewohner und tippst auf das Tier. Hirsche und Hasen fliehen kurz, dann werden sie müde. Das erlegte Tier bleibt liegen und wird eingesammelt, danach suchen die Jäger das nächste in Sicht. Rudel wandern, und mit der Zeit kommen neue Tiere nach.</p>`)
+  +S1('Rohstoffe und Jagd',`<p>Dorfbewohner tragen 10 Einheiten zur Burg oder zum nächsten Lager. Kurze Wege sind deshalb viel wert. Ist ein Vorkommen erschöpft, ziehen sie von selbst zum nächsten in Sicht weiter.</p>`+IT('berry',0,'Beeren','Schnelle Nahrung am Anfang, '+RE.berry.a+' je Strauch')+IT('far',0,'Acker','Endlose Nahrung, ein Bauer je Acker')+IT('fish',0,'Fische','Tippe mit Dorfbewohnern auf einen Schwarm am Ufer. Schwärme wachsen nach, zwei Fischer je Schwarm reichen. Mit einer Fischerhütte in der Nähe fangen sie 40 % mehr und haben kurze Wege')+IT('tree',0,'Bäume',RE.tree.a+' Holz je Baum. Holzfäller räumen ein Waldstück ganz ab, pflanzen es dann für 4 Holz je Setzling neu und ziehen erst danach weiter. Abschalten kannst du das, wenn ein Holzfäller ausgewählt ist. Setzlinge brauchen etwa dreieinhalb Minuten')+IT('gold',0,'Goldadern',RE.gold.a+' Gold je Ader')+Object.keys(WI).map(k=>IT(k,0,WI[k].n,WI[k].f+' Nahrung. '+WI[k].d)).join('')+`<p style="margin-top:12px">Zur Jagd wählst du Dorfbewohner und tippst auf das Tier. Hirsche und Hasen fliehen kurz, dann werden sie müde. Das erlegte Tier bleibt liegen und wird eingesammelt, danach suchen die Jäger das nächste in Sicht. Rudel wandern, und mit der Zeit kommen neue Tiere nach.</p>`)
   +S1('Gebäude',IT('th',0,'Burg','Bildet Dorfbewohner aus, nimmt alle Rohstoffe an, schießt auf Gegner. Fällt sie, ist das Spiel verloren')+Object.keys(BU).filter(k=>k!=='th').map(k=>IT(k,0,BU[k].n,`${BU[k].d}.<br>${cost(BU[k])}${k==='wal'?' je Stück':k==='str'?' je Feld, Brücke 14 Holz':''}${BU[k].age?', ab der '+AGES[BU[k].age]:''}${BU[k].need?', braucht Schreinerei':''}`)).join('')+`<p style="margin-top:12px">Mehrere Dorfbewohner bauen gemeinsam schneller. Beschädigte Gebäude reparieren sie, wenn du sie darauf schickst.</p>`)
   +S1('Truppen',['vil','spa','spr','bow','cav','ram','sle','hei'].map(k=>IT(k,0,UN[k].n,`${vs[k]}.<br>${cost(UN[k])}${UN[k].age?', ab der '+AGES[UN[k].age]:''}${UN[k].need?', braucht Schreinerei':''}`)).join('')+`<p style="margin-top:12px">Speerträger schlagen Reiter, Reiter schlagen Bogenschützen, Bogenschützen schlagen Speerträger. Eine gemischte Armee ist deshalb fast immer besser. Antippen eines Auftrags in der Warteschlange bricht ihn ab und erstattet die Kosten.</p>`)
   +S1('Einheiten verbessern',`<p>Jede Einheit hat drei Stufen und bekommt mit jeder neue Ausrüstung. Wähle eine oder mehrere aus, dann steht die nächste Stufe vorn in der Leiste. Doppelt tippen wählt alle gleichen im Bild. Die Einheit arbeitet oder kämpft währenddessen weiter.</p><p>Stufe 1 geht sofort, Stufe 2 ab der Stadtzeit, Stufe 3 ab der Burgzeit. Forschungen gelten zusätzlich für alle. Neue Leute beginnen ohne Stufe, und wer fällt, ist mit seiner Stufe verloren.</p>`+Object.keys(UP).map(k=>`<h3>${UN[k].n}</h3><p>Je Stufe: ${UP[k].d}.</p>`+UP[k].n.map((n,i)=>IT(k+'@'+(i+1),0,n,cost(UP[k].k[i]))).join('')).join(''))
