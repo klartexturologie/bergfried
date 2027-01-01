@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Bergfried</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1d140e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bergfried"><meta name="robots" content="noindex">
+<script>try{if(localStorage.getItem('bf-musik')!=='0')window.bfM=fetch('musik-barde.mp3').then(r=>r.ok?r.arrayBuffer():0).catch(()=>0)}catch(e){}</script><title>Bergfried</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1d140e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bergfried"><meta name="robots" content="noindex">
 
 
 <style>
@@ -135,7 +135,7 @@ body:not(.quer) #msg{display:grid;grid-template-columns:auto auto;justify-conten
     <div id="lvl"><button data-l="0">Leicht</button><button data-l="1">Mittel</button><button data-l="2">Schwer</button></div>
     <div id="geg"><button data-g="1">1 Gegner</button><button data-g="2">2 Gegner</button><button data-g="3">3 Gegner</button></div>
     <div id="vol"></div><p id="vt"></p>
-    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 41 vom 01.01.2027. Musik von RandomMind</p><p id="wo"></p></div>
+    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 42 vom 01.01.2027. Musik von RandomMind</p><p id="wo"></p></div>
 </section>
 <script>/**
  * @license
@@ -148,7 +148,7 @@ body:not(.quer) #msg{display:grid;grid-template-columns:auto auto;justify-conten
 {
 const PH=matchMedia('(pointer:coarse)').matches; // Handy oder Tablet: gröberer Boden, kleinere Schattenkarte
 // Fehler sichtbar machen statt stehen zu bleiben
-const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 41)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
+const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 42)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
 let N=52;
 const $=i=>document.getElementById(i),TAU=Math.PI*2,R=Math.random;
 const cv=$('map'),mc=$('mini').getContext('2d');
@@ -1176,7 +1176,7 @@ function graph(ctx){C=ctx;const G=v=>{const g=C.createGain();g.gain.value=v;retu
  const h1=C.createConvolver(),h2=C.createConvolver();h1.buffer=raum(2.6,.55);h2.buffer=raum(1.5,.6);hallM=G(1);hallM.connect(h1).connect(mus);hallS=G(1);hallS.connect(h2).connect(sfx)}
 function rechne(alles){if(alles){for(const[n,m,f]of VOR)legen(n,m,f());bereit=true;return}let i=0;const w=()=>{const t0=performance.now();while(i<VOR.length&&performance.now()-t0<9){const[n,m,f]=VOR[i++];legen(n,m,f())}if(i<VOR.length)setTimeout(w,24);else{bereit=true;setTimeout(()=>{rechne2(()=>{});for(const[i,n]of['barde','turm','sieg','fest'].entries())setTimeout(()=>datei(n),i*2500)},1200)}};w()}
 let jv=1;const JG={ziel:1.25,aufgabe:1.4,fertig:1.45,forschung:2.3,alter:.62,rang:1.35,punkt:1,alarm:.72,warnung:1.5,erobert:.66,verloren:.85,niederlage:.85,kiste:1.6,fund:1.5,befehl:.95,bereit:1.3,klick:2,wahl:1.9,gehen:1.2,setzen:1.25,nein:.9};
-function start(){if(C||!ac)return;try{graph(ac);rechne();setInterval(takt,220)}catch(e){C=null}}
+function start(){if(C||!ac)return;try{graph(ac);rechne();setInterval(takt,220);takt()}catch(e){C=null}}
 // Eine Note oder ein Geräusch spielen. o: v Lautstärke, d Dauer, p Seite, h Hallanteil, z Ziel, r Tempo
 function spiel(n,m,t,o={}){const L=B[n];if(!L)return;let b=L[0];if(m)for(const q of L)if(Math.abs(q[0]-m)<Math.abs(b[0]-m))b=q;const s=C.createBufferSource(),g=C.createGain(),r=(m?2**((m-b[0])/12):1)*(o.r||1),T=Math.max(t,C.currentTime),v=(o.v??1)*(o.z?1:jv),A=o.a||.004,lang=b[1].duration/r,D=Math.min(o.d||lang,lang),R2=o.l||.12;s.buffer=b[1];s.playbackRate.value=r;g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+A);if(D<lang-.02){const e=Math.max(T+A+.005,T+D);g.gain.setValueAtTime(v,e);g.gain.exponentialRampToValueAtTime(Math.max(1e-5,v*.001),e+R2)}s.connect(g);let x=g;if(o.p&&C.createStereoPanner){const q=C.createStereoPanner();q.pan.value=Math.max(-1,Math.min(1,o.p));g.connect(q);x=q}const Z=o.z||sfx;x.connect(Z);const H=o.h??.25;if(H){const h=C.createGain();h.gain.value=H;x.connect(h).connect(o.hz||(Z===sfx?hallS:hallM))}akt++;s.onended=()=>{akt--;x.disconnect()};s.start(T);s.stop(T+Math.min(lang,D+R2+.05))}
 // ---- Stücke: eigene Kompositionen. Teile A, B, C mit Akkord je Takt (Komma teilt den Takt) und Noten als Name:Achtel ----
@@ -1268,7 +1268,7 @@ const KF=['kampf','sturm'];let kfo=rd()*2|0;
 function los(k){const g=C.createGain(),h=C.createGain();g.gain.value=h.gain.value={nacht:1.45,sterne:1.35,kampf:.8,sturm:.8}[k]||1;g.connect(mus);h.connect(hallM);st={k,g,h,i:0,par:0,t:C.currentTime+.12,aus:false}}
 function halt(sek){if(!st)return;const{g,h}=st,t=C.currentTime;for(const x of[g,h]){x.gain.cancelScheduledValues(t);x.gain.setValueAtTime(x.gain.value,t);x.gain.linearRampToValueAtTime(0,t+sek)}setTimeout(()=>{g.disconnect();h.disconnect()},sek*1000+3500);st=null}
 // ---- Taktgeber: wählt Musik nach Lage, streut Umgebungslaute ein ----
-function takt(){if(!C||!bereit||C.state!=='running')return;const t=C.currentTime;hitze=Math.max(0,hitze-.09);
+function takt(){if(!C||C.state!=='running')return;if(!bereit){if(demo&&!film&&!document.hidden&&vM>0)mLos(false);return}const t=C.currentTime;hitze=Math.max(0,hitze-.09);
  if(document.hidden){halt(.3);mStop(.3,true);return}
  const nacht=UF.uNi.value>.55;
  if(film){if(st)halt(.8);mStop(.8);merk=null;pause=t+2;return}if(SQ)stopS(1)
@@ -1308,13 +1308,16 @@ function klang(n){if(!C)start();if(!C||vG<=0)return;if(!bereit)return void(klang
  const J=JI[n];if(!J)return;if(t-(letzt[n]||-9)<.3)return;letzt[n]=t;const w=Math.max(t,jing);if(w>t+2.4)return;jing=w+Math.min(1.1,J[0]*.5);jv=JG[n]||1;try{J[1](w)}finally{jv=1}const d=duck.gain;d.cancelScheduledValues(t);d.setValueAtTime(d.value,t);d.linearRampToValueAtTime(.42,w+.08);d.setValueAtTime(.42,w+J[0]*.6);d.linearRampToValueAtTime(1,w+J[0]+.9)}
 // Siegesfilm: Einsturz, Signal, Festtanz, Schlussakkord
 // Aufgenommene Musik liegt als MP3 neben dem Spiel
-const MU={};let SQ=null;
+const MU={},FE={};let SQ=null;if(window.bfM)MU.barde=window.bfM.then(b=>{if(!b)delete MU.barde;return b});
 const datei=n=>MU[n]=MU[n]||fetch('musik-'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete MU[n];return null});
 // Hintergrundmusik: ein Stück nach dem anderen, mit Pausen. Bei Kampf, Film oder verdecktem Bild hält es an und macht danach an derselben Stelle weiter
 let HQ=null,merk=null,laed=0,hf=0,fehl=0;
 function mStop(sek,weiter){if(!HQ)return;const{q,g,n,t0}=HQ,t=C.currentTime;merk=weiter?{n,ab:Math.max(0,t-t0-.5)}:null;HQ=null;q.onended=null;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+sek);q.stop(t+sek+.05)}catch(e){}}
-function mStart(n,ab){const dm=!!demo;laed=1;datei(n).then(b=>{if(!b)throw 0;return C.decodeAudioData(b.slice(0))}).then(b=>{laed=0;if(HQ||film||document.hidden||!(vM>0)||run&&C.currentTime<kampfBis){merk={n,ab};return}if(dm!==!!demo){merk=null;return}
-  const q=C.createBufferSource(),g=C.createGain(),t=C.currentTime+.05;q.buffer=b;q.connect(g).connect(mus);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(ab?2.5:.15));q.start(t,ab);HQ={q,g,n,t0:t-ab,demo:!!demo};merk=null;q.onended=()=>{if(HQ&&HQ.q===q){HQ=null;pause=C.currentTime+(demo?6:12+rd()*14)}}}).catch(()=>{laed=0;fehl=C.currentTime+30})}
+const klar=(c,n)=>datei(n).then(b=>{if(!b)throw 0;return c.decodeAudioData(b.slice(0))});
+// Startmenü: das Lied liegt schon fertig bereit, bevor jemand tippt
+function vor(c){if(vM>0&&!FE.barde){FE.barde=klar(c,'barde');FE.barde.catch(()=>{delete FE.barde})}}
+function mStart(n,ab){const dm=!!demo;laed=1;(FE[n]||klar(C,n)).then(b=>{if(!b)throw 0;laed=0;if(!demo)delete FE.barde;if(HQ||film||document.hidden||!(vM>0)||run&&C.currentTime<kampfBis){merk={n,ab};return}if(dm!==!!demo){merk=null;return}
+  const q=C.createBufferSource(),g=C.createGain(),t=C.currentTime+.05;q.buffer=b;q.connect(g).connect(mus);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(ab?2.5:.15));q.start(t,ab);HQ={q,g,n,t0:t-ab,demo:!!demo};merk=null;q.onended=()=>{if(HQ&&HQ.q===q){HQ=null;pause=C.currentTime+(demo?6:12+rd()*14)}}}).catch(()=>{laed=0;delete FE[n];fehl=C.currentTime+(demo?4:30)})}
 function mLos(nacht){if(laed||HQ||C.currentTime<fehl)return;if(merk&&!(demo&&merk.n!=='barde'))return mStart(merk.n,merk.ab);const L=demo?['barde']:nacht?['turm','barde']:['turm','fest','barde'];mStart(L[hf++%L.length],0)}
 function stopS(sek){if(!SQ)return;const{q,g}=SQ,t=C.currentTime;SQ=null;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+sek);q.stop(t+sek+.05)}catch(e){}}
 // Sieg: erst der Einsturz, dann setzt die Musik ein und läuft bis ins Endmenü aus. Bei mehreren Dörfern beginnt sie schon vorher
@@ -1322,7 +1325,7 @@ function film1(f){if(!C)start();if(!C)return;stopS(.1);let nr=0;
   const w=()=>{if(film!==f||f.still)return;if(!bereit){if(nr++<20)setTimeout(w,300);return}rechne2(()=>{if(film!==f||f.still)return;const g=f.g=C.createGain(),h=C.createGain();g.connect(mas);h.connect(hallM);g.gain.value=h.gain.value=vG*.85;const t0=C.currentTime+.05-f.t,o={z:g,hz:h};
     if(!f.dom&&f.t<1.5){spiel('einschlag',0,t0+1.4,{...o,v:.7});spiel('einsturz',0,t0+1.5,{...o,v:.9})}if(f.t<14.6)spiel('beifall',0,t0+14.6,{...o,v:.18,h:.3})})};w();
   if(vM>0)datei('sieg').then(b=>b&&C.decodeAudioData(b.slice(0))).then(b=>{if(!b||film!==f||f.still)return;const q=C.createBufferSource(),g=C.createGain(),ab=f.dom?.3:f.t0<0?Math.max(f.t0+.2,-7.6):2.9,d=ab-f.t,t=C.currentTime+.03;q.buffer=b;q.connect(g).connect(mas);g.gain.value=vM*.75;q.start(t+Math.max(0,d),Math.max(0,-d));SQ={q,g,t:t+d};q.onended=()=>{if(SQ&&SQ.q===q)SQ=null}}).catch(()=>{})}
-return{start,klang,welt,film1,stopS,get hq(){return{n:HQ&&HQ.n,bei:HQ&&C.currentTime-HQ.t0,merk,trommel:!!st,laed,fehl,pause:C&&pause-C.currentTime}},get sq(){return SQ&&{seit:C.currentTime-SQ.t,g:SQ.g.gain.value}},hitze(n){hitze=Math.min(14,hitze+n)},musik(v){vM=v;if(C)mus.gain.setTargetAtTime(v,C.currentTime,.05);if(!v&&C){halt(.2);mStop(.2,true)}},laut(v){vG=v;if(C)for(const g of[sfx,amb])g.gain.setTargetAtTime(v,C.currentTime,.05)},
+return{start,vor,tick:()=>takt(),klang,welt,film1,stopS,get hq(){return{n:HQ&&HQ.n,bei:HQ&&C.currentTime-HQ.t0,merk,trommel:!!st,laed,fehl,pause:C&&pause-C.currentTime}},get sq(){return SQ&&{seit:C.currentTime-SQ.t,g:SQ.g.gain.value}},hitze(n){hitze=Math.min(14,hitze+n)},musik(v){vM=v;if(C)mus.gain.setTargetAtTime(v,C.currentTime,.05);if(!v&&C){halt(.2);mStop(.2,true)}},laut(v){vG=v;if(C)for(const g of[sfx,amb])g.gain.setTargetAtTime(v,C.currentTime,.05)},
  stand:()=>({c:C&&C.state,bereit,st:st&&st.k,par:st&&st.par,akt,hitze}),
  st:ST,zier,leiter,
  // Prüfzugang: Stück oder Signal ohne Lautsprecher berechnen
@@ -2393,7 +2396,10 @@ const keys={};addEventListener('keydown',e=>{if(!$('help').hidden){if(e.key==='E
   if(!hold&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat){const z=/^(?:Digit|Numpad)([123])$/.exec(e.code);if(z){const b=$('g'+(z[1]-1));e.preventDefault();if(e.shiftKey)b.setz();else b.onclick();return}const q={' ':'men',f:'fo',b:'bef',n:'idle',t:'spd',g:'adv'}[e.key.toLowerCase()];if(q){e.preventDefault();$(q).onclick();return}}
   if(e.ctrlKey||e.metaKey)return;keys[e.key.toLowerCase()]=1;if(e.key==='Escape'){if(hold)return closeSheet();if(place||sel.length||pend)$('x').onclick();else $('men').onclick()}});addEventListener('keyup',e=>delete keys[e.key.toLowerCase()]);addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
 document.addEventListener('visibilitychange',()=>{if(ac)try{document.hidden?setTimeout(()=>document.hidden&&ac.suspend(),500):ac.resume()}catch(e){}if(document.hidden&&run)$('men').onclick()});addEventListener('pagehide',save);
-addEventListener('pointerup',()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume();Ton.start()}catch(e){}});
+// Wo der Browser es erlaubt, spielt die Musik gleich nach dem Laden, sonst mit der ersten Berührung
+{const AC=window.AudioContext||window.webkitAudioContext,weck=()=>{try{ac=ac||new AC();Ton.start();if(ac.state!=='running'){const p=ac.resume();if(p&&p.then)p.then(()=>Ton.tick(),()=>{})}}catch(e){}};
+for(const n of['pointerup','touchend','click','keydown'])addEventListener(n,()=>{if(!ac||ac.state!=='running'||!weck.an){weck.an=1;weck()}},true);
+setTimeout(()=>{try{ac=ac||new AC();Ton.vor(ac);const los=()=>{if(ac.state==='running'&&!document.hidden){weck.an=1;Ton.start();Ton.tick()}};ac.addEventListener('statechange',los);los();const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}})}
 const lv=()=>{for(const b of $('lvl').children)b.className=+b.dataset.l===level?'on':''};
 $('lvl').onclick=e=>{const b=e.target.closest('button');if(b){level=+b.dataset.l;lv()}};
 const vv=()=>{$('vol').innerHTML=Object.entries(VO).map(([k,v])=>`<button data-v="${k}" class="${k===volk?'on':''}">${v.kn}</button>`).join('');$('vt').textContent=`${VO[volk].n}: ${VO[volk].d}. Dazu der ${UN[VO[volk].u].n}`};vv();$('vol').onclick=e=>{const b=e.target.closest('button');if(b){volk=b.dataset.v;store.set('bf-volk',volk);vv()}};
