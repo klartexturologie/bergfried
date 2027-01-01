@@ -147,7 +147,7 @@ body.lade #menu{background:#0b0805;justify-content:flex-end}body.lade #mt,body.l
     <div id="lvl"><button data-l="0">Leicht</button><button data-l="1">Mittel</button><button data-l="2">Schwer</button></div>
     <div id="geg"><button data-g="1">1 Gegner</button><button data-g="2">2 Gegner</button><button data-g="3">3 Gegner</button></div>
     <div id="vol"></div><p id="vt"></p>
-    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 52 vom 01.01.2027. Musik von RandomMind</p><p id="wo"></p></div>
+    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 53 vom 01.01.2027. Musik von RandomMind</p><p id="wo"></p></div>
 </section>
 <script>/**
  * @license
@@ -2795,7 +2795,8 @@ const api=window.bergfried={mkU,mkB,moveTo,nt:0,ring(){this.nt=1;for(let i=33;i<
 /* ================= Titelfilm beim Laden: ein Held erreicht die Burg ================= */
 const TIT={von:'Marco Neß',t:11};let titAn=true;
 const titFrei=()=>{for(const r of S.r)if(r.x>32&&r.x<47&&r.y>44&&r.y<47||r.x>36&&r.x<43&&r.y>41||r.x>42&&r.x<48&&r.y>46||r.y>32&&r.y<47&&r.x>44&&r.x<47){mark(r,0);id2.delete(r.id);r.weg=1}S.r=S.r.filter(r=>!r.weg);for(let y=41;y<N;y++)S.ter[I(39,y)]=0;for(let i=33;i<47;i++)S.ter[I(i,46)]=S.ter[I(46,i)]=0},titSperr=v=>{for(let y=47;y<N;y++)for(let x=30;x<N;x++)if(v?!S.ter[I(x,y)]:S.ter[I(x,y)]===2)S.ter[I(x,y)]=v?2:0},titWeg=()=>{for(let y=41;y<N;y++){const q=I(39,y);if(!occ[q]&&!S.rd[q])rSet(39,y,1)}};
-function titel(){const m=gs.h==='m'?'hem':'hew',L=S.u.filter(u=>!u.o).map(u=>act(u.k,u.x,u.y,u.fa??1,{up:u.up||0})).filter(u=>!(Math.abs(u.x-39.5)<1&&u.y>41));
+function titel(){for(const e of S.a)if(Math.abs(e.x-39.5)<5&&e.y>40||e.y>44&&e.x>30){e.weg=1;id2.delete(e.id)}S.a=S.a.filter(e=>!e.weg);S.r=S.r.filter(r=>!(r.k==='meat'&&Math.abs(r.x-39)<3&&r.y>40));
+  const m=gs.h==='m'?'hem':'hew',L=S.u.filter(u=>!u.o).map(u=>act(u.k,u.x,u.y,u.fa??1,{up:u.up||0})).filter(u=>!(Math.abs(u.x-39.5)<1&&u.y>41));
   const w=(k,x,y,fa)=>act(k,x,y,fa,{up:2});film={ti:1,w0:performance.now(),ph:1,A:[act('spr',39.5,51.4,6,{mo:m,up:0,nm:1,gang:1}),w('spr',38.2,47.1,2),w('spr',40.8,47.1,2),...L],L:[],vor:[],fw:[],pe:[],fires:[],sm:[],br:[],t:0,tv:0,win:0,tp:.2,cam:{...cam},k:null};
   $('menu').hidden=true;$('film').hidden=false;$('film').className='ti dark';$('fc').textContent='';GM.userData.rm.position.y=.46;fogNew=true;fog();titelStep(0)}
 function titelStep(dt){const f=film,t=f.t+=dt,F=$('film'),h=f.A[0],ho=Math.max(.62,Math.min(1.15,vw/560)),e=(a,b)=>ease(Math.max(0,Math.min(1,(t-a)/(b-a))));
