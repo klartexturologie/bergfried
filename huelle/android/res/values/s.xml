@@ -1,0 +1,1 @@
+<resources><color name="d">#0b0805</color><style name="Spiel" parent="@android:style/Theme.Material.NoActionBar.Fullscreen"><item name="android:windowBackground">@color/d</item></style></resources>
