@@ -135,7 +135,7 @@ body:not(.quer) #msg{display:grid;grid-template-columns:auto auto;justify-conten
     <div id="lvl"><button data-l="0">Leicht</button><button data-l="1">Mittel</button><button data-l="2">Schwer</button></div>
     <div id="geg"><button data-g="1">1 Gegner</button><button data-g="2">2 Gegner</button><button data-g="3">3 Gegner</button></div>
     <div id="vol"></div><p id="vt"></p>
-    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 38 vom 31.12.2026</p><p id="wo"></p></div>
+    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 39 vom 01.01.2027</p><p id="wo"></p></div>
 </section>
 <script>/**
  * @license
@@ -148,7 +148,7 @@ body:not(.quer) #msg{display:grid;grid-template-columns:auto auto;justify-conten
 {
 const PH=matchMedia('(pointer:coarse)').matches; // Handy oder Tablet: gröberer Boden, kleinere Schattenkarte
 // Fehler sichtbar machen statt stehen zu bleiben
-const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 38)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
+const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 39)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
 let N=52;
 const $=i=>document.getElementById(i),TAU=Math.PI*2,R=Math.random;
 const cv=$('map'),mc=$('mini').getContext('2d');
@@ -184,7 +184,7 @@ const BU={
  bar:{n:'Kaserne',s:3,hp:700,w:130,t:22,h:60,age:0,d:'Bildet Truppen aus'},
  tow:{n:'Wachturm',s:1,hp:340,w:110,t:16,h:84,age:0,d:'Schießt von selbst auf Angreifer und wird mit jedem Zeitalter stärker'},
  wal:{n:'Mauer',s:1,hp:260,w:6,t:4,h:26,age:0,d:'Hält Gegner auf. Ab der Stadtzeit aus Stein und doppelt so zäh'},
- str:{n:'Straße',s:1,hp:1,w:3,t:1,h:2,age:0,d:'Alle laufen darauf 35 % schneller. Über Wasser wird sie zur Brücke'},
+ str:{n:'Straße',s:1,hp:1,w:3,t:1,h:2,age:0,d:'Alle laufen darauf 50 % schneller. Über Wasser wird sie zur Brücke'},
  bru:{n:'Brunnen',s:1,hp:180,w:45,t:8,h:40,age:0,d:'Volk +3 Zufriedenheit, bis zu drei zählen. Beschädigte Gebäude im Umkreis von 7 Feldern erholen sich'},
  fuh:{n:'Fuhrhof',s:2,hp:340,w:130,t:18,h:50,age:0,need:1,d:'Zwei Ochsenkarren holen von selbst Holz aus Lagern, Gold vom Markt und Nahrung aus der Mühle. Weite Wege bringen mehr, Straßen machen sie schneller. Zwei Fuhrhöfe zählen'},
  tor:{n:'Tor',s:1,hp:420,w:30,t:10,h:40,age:0,d:'Öffnet sich nur für deine Leute'},
@@ -269,7 +269,7 @@ Object.assign(TE,{
 Object.assign(TE,{
  netz:{b:'s',a:0,z:2,c:0,v:'brun',n:'Fischernetze',d:'Fischer fangen 30 % mehr, Schwärme erholen sich doppelt so schnell',f:60,w:80,t:20},
  forst:{b:'s',a:0,z:2,c:1,v:'jagd',n:'Forstwirtschaft',d:'Setzlinge wachsen doppelt so schnell und kosten nichts',f:80,w:40,t:20},
- pflas:{b:'s',a:1,z:2,c:1,v:'karr',n:'Pflasterstraßen',d:'Auf Straßen und Brücken 60 % schneller statt 35 %',w:120,g:90,t:28},
+ pflas:{b:'s',a:1,z:2,c:1,v:'karr',n:'Pflasterstraßen',d:'Auf Straßen und Brücken 75 % schneller statt 50 %',w:120,g:90,t:28},
  fuhrw:{b:'s',a:2,z:1,c:1,v:'zunft',n:'Fuhrwesen',d:'Karren laden 50 % mehr, jeder Fuhrhof bekommt einen dritten',w:200,g:140,t:36},
  jagd:{b:'s',a:0,z:1,c:1,v:'axt',n:'Jagdspeere',d:'Jäger treffen doppelt so hart, Wild bringt 30 % mehr Nahrung',f:60,w:50,t:18},
  hobel:{b:'s',a:1,z:2,c:0,v:'stein',n:'Zimmermannskunst',d:'Erweiterungen 30 % billiger und doppelt so schnell',w:140,g:60,t:28},
@@ -467,10 +467,14 @@ let G=new Float32Array(N*N),F=new Int32Array(N*N),ST=new Int32Array(N*N),stamp=0
 function zuZiel(sx,sy,t,adj,ow,br){const L=[],Z=new Set,go=(x,y)=>{if(!blocked(x,y,ow))return true;if(!br||!inn(x,y))return false;const e=get(occ[I(x,y)]);return isW(e)&&fe(ow,e.o)};
   for(let y=t.y-adj;y<t.y+t.s+adj;y++)for(let x=t.x-adj;x<t.x+t.s+adj;x++)if(go(x,y)){if(Math.abs(x-sx)<2&&Math.abs(y-sy)<2)return false;L.push([x,y]);Z.add(I(x,y))}
   for(let n=0;n<L.length;n++){if(L.length>90)return false;const[a,b]=L[n];for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=a+i,Y=b+j;if(X===sx&&Y===sy)return false;if(!go(X,Y)||Z.has(I(X,Y)))continue;Z.add(I(X,Y));L.push([X,Y])}}return true}
+// gern: normale Wege bevorzugen Straßen stark. Kampf, Jagd und Flucht nehmen den schnellsten Weg
+let gern=true,rdL=null,rdS=null;
+function strNah(sx,sy,t){if(!S.rn)return false;if(!rdL||rdS!==S.rd){rdS=S.rd;rdL=[];for(let i=0;i<N*N;i++)if(S.rd[i])rdL.push(i%N,i/N|0)}const X=t.x+t.s/2,Y=t.y+t.s/2,m=Math.hypot(X-sx,Y-sy)*1.6+5;for(let i=0;i<rdL.length;i+=2){const x=rdL[i],y=rdL[i+1];if(Math.hypot(x-sx,y-sy)+Math.hypot(x-X,y-Y)<m)return true}return false}
 function path0(sx,sy,t,adj,ow,br){
   sx=Math.max(0,Math.min(N-1,sx|0));sy=Math.max(0,Math.min(N-1,sy|0));
-  const h=(x,y)=>{const a=Math.max(t.x-adj-x,0,x-(t.x+t.s-1+adj)),b=Math.max(t.y-adj-y,0,y-(t.y+t.s-1+adj));return(S.rn?.625:1)*(Math.max(a,b)+.41*Math.min(a,b))};
-  const rc=has(ow||0,'pflas')?1/1.6:1/1.35;stamp++;const hp=[],s=I(sx,sy);
+  const rc=has(ow||0,'pflas')?gern?.42:1/1.75:gern?.5:1/1.5,hs=strNah(sx,sy,t)?rc:1;
+  const h=(x,y)=>{const a=Math.max(t.x-adj-x,0,x-(t.x+t.s-1+adj)),b=Math.max(t.y-adj-y,0,y-(t.y+t.s-1+adj));return hs*(Math.max(a,b)+.41*Math.min(a,b))};
+  stamp++;const hp=[],s=I(sx,sy);
   const push=(f,i)=>{let n=hp.length;hp.push([f,i]);while(n){const p=n-1>>1;if(hp[p][0]<=hp[n][0])break;[hp[p],hp[n]]=[hp[n],hp[p]];n=p}};
   const pop=()=>{const r=hp[0],l=hp.pop();if(hp.length){hp[0]=l;let n=0;for(;;){let m=n,a=2*n+1;if(a<hp.length&&hp[a][0]<hp[m][0])m=a;if(a+1<hp.length&&hp[a+1][0]<hp[m][0])m=a+1;if(m===n)break;[hp[m],hp[n]]=[hp[n],hp[m]];n=m}}return r[1]};
   G[s]=0;F[s]=-1;ST[s]=stamp;push(h(sx,sy),s);let bi=s,bh=h(sx,sy),ok=false;
@@ -507,7 +511,7 @@ let hoT=0;function heraus(dt){if((hoT+=dt)<1)return;hoT=0;for(const u of S.u){if
 const face=(u,x,y)=>{const a=x-u.x,b=y-u.y;if(Math.abs(a)+Math.abs(b)>.05)u.fa=Math.round(Math.atan2(b,a)/(Math.PI/4))&7};
 function follow(u,dt){
   if(!u.path.length)return;
-  let m=speed(u)*dt*(S.rd[I(u.x,u.y)]?has(u.o,'pflas')?1.6:1.35:1);u.mov=1;
+  let m=speed(u)*dt*(S.rd[I(u.x,u.y)]?has(u.o,'pflas')?1.75:1.5:1);u.mov=1;
   while(m>0&&u.path.length){
     const[x,y,sl]=u.path[0];
     if(!sl&&blocked(x,y,u.o)&&!blocked(u.x,u.y,u.o)){const w=get(occ[I(x,y)]);u.path=[];
@@ -519,10 +523,11 @@ function follow(u,dt){
 function near(u,T,r,dt){
   if(gap(u,T)<=r||u.zu===T.id&&T.id&&gap(u,T)<=3.4){u.path=[];u.fl=0;return true}
   if(u.rp<=0&&(!u.path.length||T.c==='u')){
+    gern=u.a!=='att'&&u.a!=='jag'&&u.a!=='sch'&&u.a!=='heil'&&T.c!=='u';
     const flat=T.k==='far'||T.c==='u';
     const q=path(u.x,u.y,{x:T.x|0,y:T.y|0,s:T.c==='u'?1:size(T)},flat?0:1,u.o,brk(u),T.o===u.o||T.c==='r'||T.k==='str');u.path=q.p;u.zu=q.zu&&T.c==='b'&&T.o===u.o?T.id:0;
     if(q.p.length>1&&Math.hypot(q.p[1][0]-u.x,q.p[1][1]-u.y)<1.45&&T.c==='u')u.path.shift();
-    if(!q.p.length&&q.ok)u.path=[[(u.x|0)+.5,(u.y|0)+.5]];if(!q.ok||!q.p.length)u.fl++;
+    if(!q.p.length&&q.ok)u.path=[[(u.x|0)+.5,(u.y|0)+.5]];gern=true;if(!q.ok||!q.p.length)u.fl++;
     if(T.k==='far'&&q.ok)u.path.push([T.x+.6+(u.id%5)*.2,T.y+.6+(u.id%4)*.25]);
     u.rp=.5+R()*.5+(q.ok?0:.6);
   }
@@ -755,7 +760,7 @@ function rLine(a,b,ids,noW){const cl=v=>Math.max(0,Math.min(N-1,Math.floor(v))),
   while(Q.length&&g++<9000){let m=0;for(let i=1;i<Q.length;i++)if(Q[i][0]<Q[m][0])m=i;const[c,i]=Q[m];Q[m]=Q[Q.length-1];Q.pop();if(i===z)break;if(c>C[i]+1e-6)continue;const x=i%N,y=i/N|0;
     for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+p,Y=y+q;if(!inn(X,Y))continue;const j=I(X,Y),e=occ[j]&&get(occ[j]);if(e&&j!==z&&!(e.k==='tor')&&!(ids&&ids.includes(e.id)))continue;if(noW&&S.ter[j]&&!S.rd[j])continue;const k=c+(S.rd[j]?.35:S.ter[j]?3.2:1)+(V[i]>=0&&V[i]!==j&&(i-V[i])!==(j-i)?.04:0);if(k<C[j]-1e-6){C[j]=k;V[j]=i;Q.push([k,j])}}}
   if(V[z]<0&&z!==s)return[[s%N,s/N|0]];const L=[];for(let i=z;i>=0;i=V[i]){L.push([i%N,i/N|0]);if(i===s)break}return L.reverse()}
-const rSet=(x,y,v)=>{const i=I(x,y);S.rn+=(v?1:0)-(S.rd[i]?1:0);S.rd[i]=v;grasSig=''};
+const rSet=(x,y,v)=>{const i=I(x,y);rdL=null;S.rn+=(v?1:0)-(S.rd[i]?1:0);S.rd[i]=v;grasSig=''};
 function confirmRoad(){const L=place.L.filter(q=>rOk(...q)),T=rCost(L);if(!L.length)return say('Hier ist kein Platz');if(!can(0,T))return lack(T);pay(0,T);for(const[x,y]of L)S.rq.push({x,y,k:S.ter[I(x,y)],p:0});sel.map(get).filter(u=>u&&u.k==='vil').forEach(road);place=null;beep(240,300,.1,'square')}
 function rmRoad(){let n=0;for(const[x,y]of place.L){const i=I(x,y);if(S.rq.some(q=>q.x===x&&q.y===y)){S.p[0].w+=S.ter[i]?14:3;S.rq=S.rq.filter(q=>!(q.x===x&&q.y===y));n++}else if(S.rd[i]&&!(S.rd[i]===2&&[...S.u,...S.kr].some(u=>I(u.x,u.y)===i))){rSet(x,y,0);n++}}place=null;say(n?'Straße entfernt':'Hier ist keine Straße')}
 // Merkt sich die alte Arbeit und kehrt nach dem Straßenbau dorthin zurück
@@ -2302,7 +2307,7 @@ function helpHtml(){
   +S1('Truppen',['vil','spa','spr','bow','pla','cav','ram','sle','hei'].map(k=>IT(k,0,UN[k].n,`${vs[k]}.<br>${cost(UN[k])}${UN[k].age?', ab der '+AGES[UN[k].age]:''}${UN[k].need?', braucht Schreinerei':''}`)).join('')+`<p style="margin-top:12px">Speerträger schlagen Reiter, Reiter schlagen Bogenschützen und Plänkler, Bogenschützen schlagen Speerträger, Plänkler schlagen Bogenschützen. Eine gemischte Armee ist deshalb fast immer besser. Antippen eines Auftrags in der Warteschlange bricht ihn ab und erstattet die Kosten.</p>`)
   +S1('Einheiten verbessern',`<p>Jede Einheit hat drei Stufen und bekommt mit jeder neue Ausrüstung. Wähle eine oder mehrere aus, dann steht die nächste Stufe vorn in der Leiste. Doppelt tippen wählt alle gleichen im Bild. Die Einheit arbeitet oder kämpft währenddessen weiter.</p><p>Stufe 1 geht sofort, Stufe 2 ab der Stadtzeit, Stufe 3 ab der Burgzeit. Forschungen gelten zusätzlich für alle. Neue Leute beginnen ohne Stufe, und wer fällt, ist mit seiner Stufe verloren.</p>`+Object.keys(UP).map(k=>`<h3>${UN[k].n}</h3><p>Je Stufe: ${UP[k].d}.</p>`+UP[k].n.map((n,i)=>IT(k+'@'+(i+1),0,n,cost(UP[k].k[i]))).join('')).join(''))
   +S1('Schreinerei und Erweiterungen',`<p>Mit einer Schreinerei kannst du größere Gebäude errichten: Mühle, Markt, Kapelle und in der Burgzeit den Bergfried. Auch Rammböcke brauchen sie.</p><p>Außerdem erweitert der Schreiner bestehende Gebäude. Tippe das Gebäude an und wähle die Erweiterung. Du brauchst dafür keinen Dorfbewohner. Danach steht dort ein sichtbar größeres Gebäude. Mauern lassen sich nicht erweitern, sie wachsen mit dem Zeitalter.</p>`+Object.keys(EX).map(k=>IT('e_'+k,k==='kap'?1:k==='brg'?2:0,`${BU[k].n}: ${EX[k].n}`,`${EX[k].d}.<br>${cost(EX[k])}`)).join(''))
-  +S1('Straßen, Brücken und Karren',IT('str',1,'Straße','Dorfbewohner wählen, „Straße“ antippen und mit einem Finger vom Lager zur Burg ziehen. Die Linie weicht Bäumen und Häusern selbst aus')+IT('fuh',0,'Fuhrhof','Zwei Ochsenkarren pendeln zwischen Lagern, Markt, Mühle und Burg. Je weiter der Weg, desto größer die Ladung')+IT('bru',0,'Brunnen','Gut für die Stimmung und für beschädigte Gebäude in der Nähe')+`<p style="margin-top:12px">Auf Straßen sind alle 35 % schneller, mit Pflasterstraßen 60 %. Das gilt auch für Gegner, die in dein Dorf eindringen.</p><p>Quert die Linie Wasser, bauen deine Leute eine Brücke. Im Flusstal trennen Flussarme die Dörfer, jeder mit zwei Furten. Eine eigene Brücke verkürzt den Weg, auch für Handelszüge und Gegner.</p><p>Nach dem Bau kehren die Dorfbewohner an ihre alte Arbeit zurück. Unterbrochene Baustellen erkennst du an den Pflöcken: Dorfbewohner wählen und darauf tippen. Zum Entfernen ziehst du über eine vorhandene Straße und wählst „Straße entfernen“.</p>`)
+  +S1('Straßen, Brücken und Karren',IT('str',1,'Straße','Dorfbewohner wählen, „Straße“ antippen und mit einem Finger vom Lager zur Burg ziehen. Die Linie weicht Bäumen und Häusern selbst aus')+IT('fuh',0,'Fuhrhof','Zwei Ochsenkarren pendeln zwischen Lagern, Markt, Mühle und Burg. Je weiter der Weg, desto größer die Ladung')+IT('bru',0,'Brunnen','Gut für die Stimmung und für beschädigte Gebäude in der Nähe')+`<p style="margin-top:12px">Auf Straßen sind alle 50 % schneller, mit Pflasterstraßen 75 %. Deine Leute nehmen sie von selbst, auch mit einem kleinen Umweg und wenn die Straße nur in die Nähe ihres Ziels führt. Nur im Kampf, bei der Jagd und auf der Flucht laufen sie querfeldein. Das gilt auch für Gegner, die in dein Dorf eindringen.</p><p>Quert die Linie Wasser, bauen deine Leute eine Brücke. Im Flusstal trennen Flussarme die Dörfer, jeder mit zwei Furten. Eine eigene Brücke verkürzt den Weg, auch für Handelszüge und Gegner.</p><p>Nach dem Bau kehren die Dorfbewohner an ihre alte Arbeit zurück. Unterbrochene Baustellen erkennst du an den Pflöcken: Dorfbewohner wählen und darauf tippen. Zum Entfernen ziehst du über eine vorhandene Straße und wählst „Straße entfernen“.</p>`)
   +S1('Ziele und Aufgaben',`<p>Die ${GO.length} Ziele führen dich der Reihe nach vom ersten Beerenstrauch bis zum Sieg. Daneben laufen bis zu drei Aufgaben, die zur Landschaft, zur Jahreszeit und zu deinem Dorf passen. Beides bringt Rohstoffe, in späteren Zeitaltern mehr.</p><p>Tippe im Spiel oben auf das Ziel, um alles zu sehen. Passt dir eine Aufgabe nicht, tauschst du sie dort kostenlos gegen eine andere.</p><p>Jede Landschaft hat außerdem eine große Aufgabe mit drei Schritten: ${LA.map(k=>k.n).join(', ')}. Am Ende bekommst du einen Feldherr-Punkt.</p><p>Wird es eng, kommt ein Eilauftrag: wenn Nahrung oder Holz knapp sind, Wohnraum fehlt, ein Angriff bevorsteht, Gebäude beschädigt sind oder Leute herumstehen. Er gilt fünf Minuten. Verpasst du ihn, hat das keine Folgen.</p>`)
   +S1('Zeitalter',`<p>Den Aufstieg startest du in der Burg. Er macht alle Leute fleißiger und stärker und baut Häuser, Türme und Mauern sichtbar aus.</p>`+R2([['Dorfzeit','Start. Holz und Stroh, Speerträger, Holzturm, Palisade'],['Stadtzeit',`${cost(AGECOST[1])}. Bogenschützen, Kapelle mit Heilern, Steinturm, Steinmauer`],['Burgzeit',`${cost(AGECOST[2])}. Reiter, Rammböcke, Bergfried, Steinburg, Burgturm`]]))
   +S1('Forschung',`<p>Du brauchst ein Gelehrtenhaus. Dann öffnet „Forschen“ den Baum mit ${Object.keys(TE).length} Forschungen in vier Zweigen. Das Spiel hält an, solange du dort bist. Antippen startet, bis zu drei warten in der Schlange, nochmal antippen bricht ab und erstattet die Kosten. Ein zweites Gelehrtenhaus forscht um die Hälfte schneller. Helle Umrandung heißt: sofort bezahlbar.</p>`+Object.keys(br).map(b=>`<h3>${br[b][0]}</h3><p>${br[b][1]}.</p>`+Object.values(TE).filter(t=>t.b===b).map(t=>`<div class="hr"><b>${t.n}</b><span>${t.d}.<br>${cost(t)}. ${AGES[t.a]}${t.v?', nach '+TE[t.v].n:''}</span></div>`).join('')).join(''))
