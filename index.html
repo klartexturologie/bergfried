@@ -135,7 +135,7 @@ body:not(.quer) #msg{display:grid;grid-template-columns:auto auto;justify-conten
     <div id="lvl"><button data-l="0">Leicht</button><button data-l="1">Mittel</button><button data-l="2">Schwer</button></div>
     <div id="geg"><button data-g="1">1 Gegner</button><button data-g="2">2 Gegner</button><button data-g="3">3 Gegner</button></div>
     <div id="vol"></div><p id="vt"></p>
-    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 40 vom 01.01.2027</p><p id="wo"></p></div>
+    <button id="again" class="alt" hidden>Siegesszene noch einmal</button><button id="new">Neues Spiel</button><button id="hb" class="alt">Hilfe</button><button id="eb" class="alt">Einstellungen</button><button id="inst" class="alt" hidden>Als App installieren</button><p id="ver">Version 41 vom 01.01.2027. Musik von RandomMind</p><p id="wo"></p></div>
 </section>
 <script>/**
  * @license
@@ -148,7 +148,7 @@ body:not(.quer) #msg{display:grid;grid-template-columns:auto auto;justify-conten
 {
 const PH=matchMedia('(pointer:coarse)').matches; // Handy oder Tablet: gröberer Boden, kleinere Schattenkarte
 // Fehler sichtbar machen statt stehen zu bleiben
-const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 40)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
+const oops=m=>{const v=document.getElementById('ver');if(v)v.textContent='Fehler: '+m+' (Version 41)'};addEventListener('error',e=>oops(e.message));addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.message||e.reason));
 let N=52;
 const $=i=>document.getElementById(i),TAU=Math.PI*2,R=Math.random;
 const cv=$('map'),mc=$('mini').getContext('2d');
@@ -1114,7 +1114,7 @@ function filmEnd(){const f=film;if(!f||f.still)return;$('film').hidden=true;if(f
   if(f.win){if(!f.ph)scene2();f.still=true;f.s0=now;f.A.forEach(a=>{if(a.to){a.x=a.to[0];a.y=a.to[1];a.to=null;a.mov=0;a.ch=1}});endMenu(1)}
   else{Object.assign(cam,f.cam);begin()}}
 let sayT=0;function say(t){$('warn').textContent=t;clearTimeout(sayT);sayT=setTimeout(()=>$('warn').textContent='',3500)}
-/* ================= Klang: alle Instrumente, Stücke und Geräusche werden hier berechnet, nur die Siegesmusik ist eine Aufnahme ================= */
+/* ================= Klang: alle Instrumente, Stücke und Geräusche werden hier berechnet, nur die Musik liegt als Aufnahme daneben ================= */
 const Ton=(()=>{
 const SR=32000,TA=Math.PI*2,rd=Math.random,hz=m=>440*2**((m-69)/12);
 const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11},mid=n=>{const m=/^([A-G])([#b]?)(\d)$/.exec(n);return NN[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1)};
@@ -1174,7 +1174,7 @@ function raum(sek,dunkel){const Q=C.sampleRate,n=sek*Q|0,b=C.createBuffer(2,n,Q)
 function graph(ctx){C=ctx;const G=v=>{const g=C.createGain();g.gain.value=v;return g};mas=G(.95);const k=C.createDynamicsCompressor();k.threshold.value=-13;k.ratio.value=5;k.attack.value=.004;k.release.value=.22;mas.connect(k).connect(C.destination);
  mus=G(vM);duck=G(1);mus.connect(duck).connect(mas);sfx=G(vG);sfx.connect(mas);amb=G(vG);amb.connect(mas);
  const h1=C.createConvolver(),h2=C.createConvolver();h1.buffer=raum(2.6,.55);h2.buffer=raum(1.5,.6);hallM=G(1);hallM.connect(h1).connect(mus);hallS=G(1);hallS.connect(h2).connect(sfx)}
-function rechne(alles){if(alles){for(const[n,m,f]of VOR)legen(n,m,f());bereit=true;return}let i=0;const w=()=>{const t0=performance.now();while(i<VOR.length&&performance.now()-t0<9){const[n,m,f]=VOR[i++];legen(n,m,f())}if(i<VOR.length)setTimeout(w,24);else{bereit=true;setTimeout(()=>{rechne2(()=>{});datei('sieg')},1200)}};w()}
+function rechne(alles){if(alles){for(const[n,m,f]of VOR)legen(n,m,f());bereit=true;return}let i=0;const w=()=>{const t0=performance.now();while(i<VOR.length&&performance.now()-t0<9){const[n,m,f]=VOR[i++];legen(n,m,f())}if(i<VOR.length)setTimeout(w,24);else{bereit=true;setTimeout(()=>{rechne2(()=>{});for(const[i,n]of['barde','turm','sieg','fest'].entries())setTimeout(()=>datei(n),i*2500)},1200)}};w()}
 let jv=1;const JG={ziel:1.25,aufgabe:1.4,fertig:1.45,forschung:2.3,alter:.62,rang:1.35,punkt:1,alarm:.72,warnung:1.5,erobert:.66,verloren:.85,niederlage:.85,kiste:1.6,fund:1.5,befehl:.95,bereit:1.3,klick:2,wahl:1.9,gehen:1.2,setzen:1.25,nein:.9};
 function start(){if(C||!ac)return;try{graph(ac);rechne();setInterval(takt,220)}catch(e){C=null}}
 // Eine Note oder ein Geräusch spielen. o: v Lautstärke, d Dauer, p Seite, h Hallanteil, z Ziel, r Tempo
@@ -1253,6 +1253,7 @@ function takte(t){const s=ST[st.k],P=s.par[st.par],T=s[P.s],i=st.i,len=P.n||T.ak
  const K=T.ak[i],a=K[0],ha=s.n/K.length,NT=i+1<len?T.ak[i+1][0]:s[s.par[(st.par+1)%s.par.length].s].ak[0][0],tief=r=>{while(r>47)r-=12;while(r<36)r+=12;return r};
  if(P.arp){const muster=s.arp[ende?0:i%4===3?2:(st.par+(i>>1))%2],pa=ende?[0,2,3,4]:muster;pa.forEach((k,j)=>{const c=K[j>=ha?1:0]||a,b=tief(c[0]),n=[b+(b<41?12:0),c[0],c[1],c[2],c[3]||c[0]+12,c[1]+12].map((x,k)=>k&&c[0]>=57?x-12:x).sort((x,y)=>x-y);spiel(P.arp,n[k]+tp,t+(ende?j*.4:j)*e+hu(),{...o,v:(P.me?P.ge?.15:.19:.27)*ve()*(j?j%2?.9:1:1.25),p:P.arp==='harfe'?.34:-.34,d:2,l:.45,h:.3})})}
  // Bass: 1 liegende Grundtöne, 2 laufend mit Hinführung zum nächsten Takt
+ if(krieg){for(const[n,j,v]of s.tr||[])spiel(n,0,t+j*e+hu(),{...o,v:v*ve(),h:.2,p:n==='rahmen'?.12:n==='pauke'?0:-.35});if(i===len-1)for(let j=0;j<4;j++)spiel('pauke',0,t+(s.n-2+j*.5)*e,{...o,v:.3+j*.06,h:.2,p:.12,r:1+j*.04});st.t=t+e*s.n;if(++st.i>=len){st.i=0;st.par=st.par+1<s.par.length?st.par+1:1}return}
  if(P.bs)K.forEach((c,q)=>{const b=tief(c[0]),n=tief(q+1<K.length?K[q+1][0]:NT),L=leiter(T.to,c),B=(x,j,l,v)=>spiel('laute',x+tp,t+(q*ha+j)*e+hu(),{...o,v:v*D,d:l*e*.95,l:.22,p:0,h:.12});if(P.bs<2||ende||ha<6)return B(b,0,ha,.36);const w=n>b?stufe(n,-1,L):n<b?stufe(n,1,L):stufe(b,-1,L),f=b+7>50?b-5:b+7;if(s.n===6){B(b,0,2,.36);B(i%2?tief(c[1]):f,3,2,.27);B(w,5,1,.25)}else{B(b,0,3,.36);B(f,3,1,.24);B(i%2?tief(c[1]):b,4,2,.29);B(w,6,2,.26)}});
  if(P.pad){const v=.07*P.pad*D;K.forEach((c,q)=>{for(const x of[tief(c[0])+12,c[1]>=62?c[1]-12:c[1],c[3]?c[3]-12:c[2]>=64?c[2]-12:c[2]])spiel('streich',x+tp,t+q*ha*e-.12,{...o,v,a:.5,d:e*ha+.05,l:.9,h:.45})})}
  if(P.ost)s.os.forEach((q,j)=>{const c=K[j>=ha?1:0]||a,b=tief(c[0]),x=b+(q===3?c[1]-c[0]:i%4===3&&j===s.n-1?12:q)+tp,z=s.n===6?3:4;spiel('streich',x,t+j*e,{...o,v:(j%z?.2:.32)*ve(),a:.012,d:e*.55,l:.09,h:.2,p:-.15});if(!(j%2))spiel('streich',x+12,t+j*e,{...o,v:.12*D,a:.012,d:e*.5,l:.09,h:.2,p:.2})});
@@ -1264,17 +1265,17 @@ function takte(t){const s=ST[st.k],P=s.par[st.par],T=s[P.s],i=st.i,len=P.n||T.ak
  if(P.fi&&i===len-1){let x=62+tp;const L=leiter(T.to.map(q=>pc(q+tp)),K[K.length-1].map(q=>q+tp));for(let j=0;j<8;j++){x=stufe(x,1,L);spiel('harfe',x,t+(s.n-2+j*.25)*e,{...o,v:.13+j*.018,d:1.6,l:.4,p:-.3+j*.08,h:.4})}}
  st.t=t+e*s.n;if(++st.i>=len){st.i=0;if(++st.par>=s.par.length){if(krieg)st.par=1;else st.aus=true}}}
 const KF=['kampf','sturm'];let kfo=rd()*2|0;
-function los(k){const g=C.createGain(),h=C.createGain();g.gain.value=h.gain.value={nacht:1.45,sterne:1.35,kampf:.62,sturm:.62}[k]||1;g.connect(mus);h.connect(hallM);st={k,g,h,i:0,par:0,t:C.currentTime+.12,aus:false}}
+function los(k){const g=C.createGain(),h=C.createGain();g.gain.value=h.gain.value={nacht:1.45,sterne:1.35,kampf:.8,sturm:.8}[k]||1;g.connect(mus);h.connect(hallM);st={k,g,h,i:0,par:0,t:C.currentTime+.12,aus:false}}
 function halt(sek){if(!st)return;const{g,h}=st,t=C.currentTime;for(const x of[g,h]){x.gain.cancelScheduledValues(t);x.gain.setValueAtTime(x.gain.value,t);x.gain.linearRampToValueAtTime(0,t+sek)}setTimeout(()=>{g.disconnect();h.disconnect()},sek*1000+3500);st=null}
 // ---- Taktgeber: wählt Musik nach Lage, streut Umgebungslaute ein ----
 function takt(){if(!C||!bereit||C.state!=='running')return;const t=C.currentTime;hitze=Math.max(0,hitze-.09);
- if(document.hidden){halt(.3);return}
+ if(document.hidden){halt(.3);mStop(.3,true);return}
  const nacht=UF.uNi.value>.55;
- if(film){if(st)halt(.8);pause=t+2;return}if(SQ)stopS(1)
+ if(film){if(st)halt(.8);mStop(.8);merk=null;pause=t+2;return}if(SQ)stopS(1)
  if(run&&hitze>5)kampfBis=t+11;const krieg=run&&t<kampfBis;
- if(st&&krieg!==!!ST[st.k].os){if(ST[st.k].os)pause=t+7;halt(krieg?.9:3.5)}
- if(!st&&vM>0){if(krieg)los(KF[kfo++%2]);else if(t>pause){const L=demo?['linden','brunnen']:nacht?['nacht','sterne']:['brunnen','wandern','linden','reigen','markt'];los(L[folge++%L.length])}}
- if(st){if(st.t<t-.4)st.t=t+.1;while(st&&!st.aus&&st.t<t+.9)takte(st.t);if(st&&st.aus&&t>st.t+3.5){halt(.2);pause=t+(demo?5:14+rd()*14)}}
+ if(st&&!krieg){pause=t+5;halt(2.5)}if(HQ&&HQ.demo&&!demo){mStop(3);hf=0;pause=t+4}if(HQ&&krieg)mStop(1,true);
+ if(vM>0){if(krieg){if(!st)los(KF[kfo++%2])}else if(t>pause&&!st)mLos(nacht)}
+ if(st){if(st.t<t-.4)st.t=t+.1;while(st&&!st.aus&&st.t<t+.9)takte(st.t);}
  if(vG>0&&(run||demo)){if(t>nb){if(nacht){nb=t+1.6+rd()*4;const f=4100+rd()*500,p=rd()*1.6-.8,n=2+(rd()*3|0);for(let i=0;i<n*3;i++)zirp(f,f,t+.05+(i/3|0)*.34+i%3*.045,.032,.02,p)}else{nb=t+1.8+rd()*6;const f=2700+rd()*1900,p=rd()*1.7-.85,n=2+(rd()*5|0),a=rd()<.5?1.28:.8;for(let i=0;i<n;i++)zirp(f*(1+(rd()-.5)*.12),f*a*(1+(rd()-.5)*.1),t+.05+i*(.11+rd()*.05),.055+rd()*.05,.028,p)}}
   if(run&&t>vt){vt=t+.24+rd()*.16;const V=S.u.filter(u=>u.wk&&u.k==='vil'&&hoer(u.x,u.y)>.12);if(V.length)for(let z=0;z<Math.min(2,V.length);z++){const u=V[rd()*V.length|0],T=u.tg&&get(u.tg);const n=u.a==='pfl'?'rascheln':u.fi&&u.a==='gat'?rd()<.12?'platsch':'':u.a==='bld'||u.a==='str'?'hammer':T?T.c==='r'?T.k==='gold'?'picke':T.k==='berry'?'rascheln':'hack':T.k==='far'?'rascheln':T.c==='b'?'hammer':'':'';if(n)welt(n,u.x,u.y,n==='rascheln'?.12:.3)}}}}
 function zirp(f,g,t,d,v,p){const o=C.createOscillator(),q=C.createGain(),s=C.createStereoPanner?C.createStereoPanner():C.createGain();if(s.pan)s.pan.value=p;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(g,t+d);q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(v,t+d*.3);q.gain.linearRampToValueAtTime(0,t+d);o.connect(q).connect(s).connect(amb);const h=C.createGain();h.gain.value=.5;s.connect(h).connect(hallS);o.onended=()=>s.disconnect();o.start(t);o.stop(t+d+.02)}
@@ -1309,13 +1310,19 @@ function klang(n){if(!C)start();if(!C||vG<=0)return;if(!bereit)return void(klang
 // Aufgenommene Musik liegt als MP3 neben dem Spiel
 const MU={};let SQ=null;
 const datei=n=>MU[n]=MU[n]||fetch('musik-'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete MU[n];return null});
+// Hintergrundmusik: ein Stück nach dem anderen, mit Pausen. Bei Kampf, Film oder verdecktem Bild hält es an und macht danach an derselben Stelle weiter
+let HQ=null,merk=null,laed=0,hf=0,fehl=0;
+function mStop(sek,weiter){if(!HQ)return;const{q,g,n,t0}=HQ,t=C.currentTime;merk=weiter?{n,ab:Math.max(0,t-t0-.5)}:null;HQ=null;q.onended=null;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+sek);q.stop(t+sek+.05)}catch(e){}}
+function mStart(n,ab){const dm=!!demo;laed=1;datei(n).then(b=>{if(!b)throw 0;return C.decodeAudioData(b.slice(0))}).then(b=>{laed=0;if(HQ||film||document.hidden||!(vM>0)||run&&C.currentTime<kampfBis){merk={n,ab};return}if(dm!==!!demo){merk=null;return}
+  const q=C.createBufferSource(),g=C.createGain(),t=C.currentTime+.05;q.buffer=b;q.connect(g).connect(mus);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(ab?2.5:.15));q.start(t,ab);HQ={q,g,n,t0:t-ab,demo:!!demo};merk=null;q.onended=()=>{if(HQ&&HQ.q===q){HQ=null;pause=C.currentTime+(demo?6:12+rd()*14)}}}).catch(()=>{laed=0;fehl=C.currentTime+30})}
+function mLos(nacht){if(laed||HQ||C.currentTime<fehl)return;if(merk&&!(demo&&merk.n!=='barde'))return mStart(merk.n,merk.ab);const L=demo?['barde']:nacht?['turm','barde']:['turm','fest','barde'];mStart(L[hf++%L.length],0)}
 function stopS(sek){if(!SQ)return;const{q,g}=SQ,t=C.currentTime;SQ=null;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+sek);q.stop(t+sek+.05)}catch(e){}}
 // Sieg: erst der Einsturz, dann setzt die Musik ein und läuft bis ins Endmenü aus. Bei mehreren Dörfern beginnt sie schon vorher
 function film1(f){if(!C)start();if(!C)return;stopS(.1);let nr=0;
   const w=()=>{if(film!==f||f.still)return;if(!bereit){if(nr++<20)setTimeout(w,300);return}rechne2(()=>{if(film!==f||f.still)return;const g=f.g=C.createGain(),h=C.createGain();g.connect(mas);h.connect(hallM);g.gain.value=h.gain.value=vG*.85;const t0=C.currentTime+.05-f.t,o={z:g,hz:h};
     if(!f.dom&&f.t<1.5){spiel('einschlag',0,t0+1.4,{...o,v:.7});spiel('einsturz',0,t0+1.5,{...o,v:.9})}if(f.t<14.6)spiel('beifall',0,t0+14.6,{...o,v:.18,h:.3})})};w();
   if(vM>0)datei('sieg').then(b=>b&&C.decodeAudioData(b.slice(0))).then(b=>{if(!b||film!==f||f.still)return;const q=C.createBufferSource(),g=C.createGain(),ab=f.dom?.3:f.t0<0?Math.max(f.t0+.2,-7.6):2.9,d=ab-f.t,t=C.currentTime+.03;q.buffer=b;q.connect(g).connect(mas);g.gain.value=vM*.75;q.start(t+Math.max(0,d),Math.max(0,-d));SQ={q,g,t:t+d};q.onended=()=>{if(SQ&&SQ.q===q)SQ=null}}).catch(()=>{})}
-return{start,klang,welt,film1,stopS,get sq(){return SQ&&{seit:C.currentTime-SQ.t,g:SQ.g.gain.value}},hitze(n){hitze=Math.min(14,hitze+n)},musik(v){vM=v;if(C)mus.gain.setTargetAtTime(v,C.currentTime,.05);if(!v&&C)halt(.2)},laut(v){vG=v;if(C)for(const g of[sfx,amb])g.gain.setTargetAtTime(v,C.currentTime,.05)},
+return{start,klang,welt,film1,stopS,get hq(){return{n:HQ&&HQ.n,bei:HQ&&C.currentTime-HQ.t0,merk,trommel:!!st,laed,fehl,pause:C&&pause-C.currentTime}},get sq(){return SQ&&{seit:C.currentTime-SQ.t,g:SQ.g.gain.value}},hitze(n){hitze=Math.min(14,hitze+n)},musik(v){vM=v;if(C)mus.gain.setTargetAtTime(v,C.currentTime,.05);if(!v&&C){halt(.2);mStop(.2,true)}},laut(v){vG=v;if(C)for(const g of[sfx,amb])g.gain.setTargetAtTime(v,C.currentTime,.05)},
  stand:()=>({c:C&&C.state,bereit,st:st&&st.k,par:st&&st.par,akt,hitze}),
  st:ST,zier,leiter,
  // Prüfzugang: Stück oder Signal ohne Lautsprecher berechnen
