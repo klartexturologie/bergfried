@@ -4,7 +4,7 @@ import android.app.*;import android.os.*;import android.view.*;import android.we
 public class Spiel extends Activity {
   static final String QUELLE="https://klartexturologie.github.io/bergfried/",HOST="appassets.androidplatform.net";
   static final String[] DATEIEN={"index.html","titel.mp4","musik-sieg.mp3","musik-barde.mp3","musik-turm.mp3","musik-fest.mp3","LIZENZ-Musik.txt","LIZENZ-Schriften.txt"};
-  WebView w;File ort;int nr;long zurueck;
+  WebView w;File ort;int nr,bereit;long zurueck,geschaut=-999999;volatile boolean sucht;boolean vorn,gefragt;final Handler H=new Handler(Looper.getMainLooper());
   static byte[] alles(InputStream i)throws IOException{try{ByteArrayOutputStream o=new ByteArrayOutputStream();byte[] b=new byte[65536];int n;while((n=i.read(b))>0)o.write(b,0,n);return o.toByteArray();}finally{i.close();}}
   static int nummer(byte[] b)throws IOException{Matcher m=Pattern.compile("Version (\\d+) vom").matcher(new String(b,"UTF-8"));return m.find()?Integer.parseInt(m.group(1)):0;}
   static void weg(File f){File[] l=f.listFiles();if(l!=null)for(File x:l)weg(x);f.delete();}
@@ -13,11 +13,19 @@ public class Spiel extends Activity {
     File[] l=getNoBackupFilesDir().listFiles();if(l==null)return;
     for(File f:l)if(f.getName().matches("v\\d+")){int n=Integer.parseInt(f.getName().substring(1));if(n>nr){nr=n;ort=f;}}
     for(File f:l)if(f.getName().matches("v\\d+|laedt")&&!f.equals(ort))weg(f);}
-  static byte[] hol(String f)throws IOException{HttpURLConnection c=(HttpURLConnection)new URL(QUELLE+f).openConnection();c.setConnectTimeout(15000);c.setReadTimeout(30000);c.setUseCaches(false);
+  static byte[] hol(String f)throws IOException{HttpURLConnection c=(HttpURLConnection)new URL(QUELLE+f+"?t="+System.currentTimeMillis()).openConnection();c.setRequestProperty("Cache-Control","no-cache");c.setConnectTimeout(15000);c.setReadTimeout(30000);c.setUseCaches(false);
     try{if(c.getResponseCode()!=200)throw new IOException(f+" "+c.getResponseCode());int s=c.getContentLength();byte[] b=alles(c.getInputStream());if(s>=0&&c.getContentEncoding()==null&&s!=b.length)throw new IOException(f+" unvollständig");return b;}finally{c.disconnect();}}
-  void nachschauen(){try{byte[] s=hol("index.html");int n=nummer(s);if(n<=nr)return;File t=new File(getNoBackupFilesDir(),"laedt");weg(t);t.mkdirs();
+  void nachschauen(){try{byte[] s=hol("index.html");final int n=nummer(s);if(n<=Math.max(nr,bereit))return;
+      H.post(new Runnable(){public void run(){if(vorn)android.widget.Toast.makeText(Spiel.this,"Version "+n+" wird geladen",0).show();}});File t=new File(getNoBackupFilesDir(),"laedt");weg(t);t.mkdirs();
       for(String f:DATEIEN){FileOutputStream o=new FileOutputStream(new File(t,f));try{o.write(f.equals("index.html")?s:hol(f));}finally{o.close();}}
-      t.renameTo(new File(getNoBackupFilesDir(),"v"+n));}catch(Exception e){android.util.Log.i("Bergfried","Keine neue Fassung: "+e.getMessage());}}
+      File z=new File(getNoBackupFilesDir(),"v"+n);weg(z);if(!t.renameTo(z))throw new IOException("Umbenennen");H.post(new Runnable(){public void run(){bereit=n;gefragt=false;frage();}});}catch(Exception e){android.util.Log.i("Bergfried","Keine neue Fassung: "+e.getMessage());}finally{sucht=false;}}
+  // Bei jedem Öffnen und jeder Rückkehr nachsehen, höchstens alle zwei Minuten
+  void suche(){long t=SystemClock.elapsedRealtime();if(sucht||t-geschaut<120000)return;geschaut=t;sucht=true;new Thread(){public void run(){nachschauen();}}.start();}
+  void frage(){if(!vorn||gefragt||bereit<=nr||isFinishing())return;gefragt=true;
+    new AlertDialog.Builder(this,android.R.style.Theme_Material_Dialog_Alert).setTitle("Version "+bereit+" ist da").setMessage("Jetzt neu starten? Dein Spielstand wird vorher gespeichert.")
+      .setPositiveButton("Neu starten",new android.content.DialogInterface.OnClickListener(){public void onClick(android.content.DialogInterface d,int i){neu();}}).setNegativeButton("Später",null).show();}
+  // Das Spiel sichert sich beim Verlassen der Seite, danach wird die neue Fassung geladen
+  void neu(){w.evaluateJavascript("dispatchEvent(new Event('pagehide'))",new ValueCallback<String>(){public void onReceiveValue(String v){H.postDelayed(new Runnable(){public void run(){waehle();w.loadUrl("https://"+HOST+"/index.html");}},300);}});}
   static String art(String p){return p.endsWith(".html")?"text/html":p.endsWith(".mp4")?"video/mp4":p.endsWith(".mp3")?"audio/mpeg":"text/plain";}
   static WebResourceResponse fehlt(){return new WebResourceResponse("text/plain","UTF-8",404,"Nicht da",new HashMap<String,String>(),new ByteArrayInputStream(new byte[0]));}
   WebResourceResponse liefere(WebResourceRequest r){String p=r.getUrl().getPath();p=p==null||p.length()<2?"index.html":p.substring(1);
@@ -36,11 +44,10 @@ public class Spiel extends Activity {
     w.setWebViewClient(new WebViewClient(){
       @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){return HOST.equals(r.getUrl().getHost())?liefere(r):null;}
       @Override public boolean shouldOverrideUrlLoading(WebView v,String u){return !u.startsWith("https://"+HOST+"/");}});
-    w.setWebChromeClient(new WebChromeClient());setContentView(w);w.loadUrl("https://"+HOST+"/index.html");
-    new Handler().postDelayed(new Runnable(){public void run(){new Thread(){public void run(){nachschauen();}}.start();}},15000);}
+    w.setWebChromeClient(new WebChromeClient());setContentView(w);w.loadUrl("https://"+HOST+"/index.html");}
   @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);}
-  @Override protected void onPause(){w.onPause();super.onPause();}
-  @Override protected void onResume(){super.onResume();w.onResume();}
+  @Override protected void onPause(){vorn=false;w.onPause();super.onPause();}
+  @Override protected void onResume(){super.onResume();vorn=true;w.onResume();gefragt=false;H.postDelayed(new Runnable(){public void run(){frage();suche();}},9000);}
   @Override protected void onDestroy(){w.destroy();super.onDestroy();}
   // Zurück schließt nicht aus Versehen: erst beim zweiten Mal
   @Override public void onBackPressed(){long t=SystemClock.elapsedRealtime();if(t-zurueck<2500)moveTaskToBack(true);else{zurueck=t;android.widget.Toast.makeText(this,"Noch einmal Zurück, um das Spiel zu verlassen",0).show();}}
